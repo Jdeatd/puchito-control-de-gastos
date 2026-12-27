@@ -76,12 +76,7 @@ function InlineEuroInput({ expense, onCommit }: InlineEuroInputProps) {
             e.target.select();
           }}
           onChange={(e) => {
-            const val = e.target.value;
-            setDraft(val);
-            const parsed = parseFloat(val.replace(',', '.'));
-            if (Number.isFinite(parsed) && parsed >= 0) {
-              onCommit(Math.round(parsed * 100) / 100);
-            }
+            setDraft(e.target.value);
           }}
           onBlur={commit}
           onKeyDown={(e) => {
@@ -465,11 +460,10 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                 return (
                   <motion.div
                     key={expense.id}
-                    layout
-                    initial={{ opacity: 0, y: 6 }}
+                    initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    exit={{ opacity: 0, x: -16 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                     className={`flex items-center gap-1.5 px-2.5 py-2.5 sm:px-4 ${
                       idx > 0 ? 'perforated-divider' : ''
                     } ${expense.is_paid ? 'bg-[#F5EFE2]/45' : ''}`}

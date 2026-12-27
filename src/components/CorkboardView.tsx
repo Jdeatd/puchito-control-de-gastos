@@ -119,12 +119,11 @@ export function CorkboardView() {
                 return (
                   <motion.article
                     key={note.id}
-                    layout
-                    initial={{ opacity: 0, scale: 0.9, rotate: note.pinned_rotation }}
+                    initial={{ opacity: 0, scale: 0.94, rotate: note.pinned_rotation }}
                     animate={{ opacity: 1, scale: 1, rotate: note.pinned_rotation }}
-                    exit={{ opacity: 0, scale: 0.85 }}
+                    exit={{ opacity: 0, scale: 0.88 }}
                     whileHover={{ rotate: 0, scale: 1.02 }}
-                    transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                     style={{ backgroundColor: palette.bg, borderColor: palette.border }}
                     className="postit-card relative rounded-xl border p-4 pt-6"
                   >

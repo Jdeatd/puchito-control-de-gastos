@@ -33,7 +33,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
         const res = await signUp(email.trim(), password, displayName.trim());
         if (res.error) setError(res.error);
         else if (res.needsConfirmation) {
-          setNotice('¡Cuenta creada! Revisa tu correo para confirmarla y luego inicia sesión.');
+          setNotice('Cuenta creada. Abre el enlace de verificación en tu correo desde el celular para volver directo a Puchito.');
         } else {
           onClose();
         }

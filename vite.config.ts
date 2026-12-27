@@ -13,9 +13,9 @@ export default defineConfig({
       manifest: {
         name: 'Puchito — Control de Gastos',
         short_name: 'Puchito',
-        description: 'Tu libreta pastel 50/30/20 con calendario arrancable, tablero de corcho y compañeros Pokémon.',
-        theme_color: '#FAF5EC',
-        background_color: '#FAF5EC',
+        description: 'Tu libreta 50/30/20 con calendario arrancable, corcho de metas y compañeros Pokémon.',
+        theme_color: '#FAF6F0',
+        background_color: '#FAF6F0',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '/',
@@ -62,6 +62,17 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom'],
+          'vendor-motion': ['framer-motion'],
+          'vendor-supabase': ['@supabase/supabase-js'],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     host: true,

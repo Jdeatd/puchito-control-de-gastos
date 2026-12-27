@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
+import { Capacitor } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
 import {
   type BudgetMonth,
   type CorkNote,
@@ -99,8 +101,45 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
   stateRef.current = state;
 
   useEffect(() => {
-    saveCachedState(state);
+    const timer = window.setTimeout(() => {
+      saveCachedState(state);
+    }, 250);
+    return () => window.clearTimeout(timer);
   }, [state]);
+
+  // Handle native Android deep links for Supabase Auth (com.puchito.gastos://login-callback)
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform() || !supabase) return;
+    let handle: { remove: () => Promise<void> } | null = null;
+
+    const setup = async () => {
+      handle = await CapApp.addListener('appUrlOpen', async ({ url }) => {
+        if (!supabase || !url.includes('login-callback')) return;
+        try {
+          const parsed = new URL(url);
+          const code = parsed.searchParams.get('code');
+          if (code) {
+            await supabase.auth.exchangeCodeForSession(code);
+            return;
+          }
+          const hashParams = new URLSearchParams(parsed.hash.replace(/^#/, ''));
+          const access_token = hashParams.get('access_token');
+          const refresh_token = hashParams.get('refresh_token');
+          if (access_token && refresh_token) {
+            await supabase.auth.setSession({ access_token, refresh_token });
+          }
+        } catch {
+          setLastSyncError('No se pudo validar el enlace de verificación.');
+          setSyncStatus('error');
+        }
+      });
+    };
+
+    void setup();
+    return () => {
+      if (handle) void handle.remove();
+    };
+  }, []);
 
   // Listen to online/offline status
   useEffect(() => {
@@ -788,10 +827,16 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
 
   const signUp = useCallback(async (email: string, password: string, displayName: string) => {
     if (!supabase) return { error: 'Supabase no está configurado en este entorno.' };
+    const emailRedirectTo = Capacitor.isNativePlatform()
+      ? 'com.puchito.gastos://login-callback'
+      : window.location.origin;
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { display_name: displayName || 'Puchito' } },
+      options: {
+        data: { display_name: displayName || 'Puchito' },
+        emailRedirectTo,
+      },
     });
     if (error) return { error: error.message };
     const needsConfirmation = !data.session;
