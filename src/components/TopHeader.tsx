@@ -56,8 +56,11 @@ export function TopHeader({ onOpenAuth }: TopHeaderProps) {
   })();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/65 bg-white/55 backdrop-blur-md [transform:translateZ(0)]">
-      <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 py-2 sm:px-5">
+    <header className="sticky top-0 z-30 border-b border-white/65 bg-white/75 backdrop-blur-md [transform:translateZ(0)]">
+      <div
+        className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 pb-1.5 sm:px-5"
+        style={{ paddingTop: 'max(0.4rem, env(safe-area-inset-top, 0px))' }}
+      >
         {/* Brand + Companion */}
         <div className="flex min-w-0 items-center gap-2">
           <div className="liquid-pill flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl">
