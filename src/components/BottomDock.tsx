@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { BookOpen, CalendarDays, BarChart3, Pin, Plus } from 'lucide-react';
 import type { AppTab } from '../types/finance';
+import { usePuchitoStore } from '../store/usePuchitoStore';
 
 interface BottomDockProps {
   activeTab: AppTab;
@@ -13,8 +14,12 @@ interface DockItem {
   id: AppTab;
   label: string;
   icon: typeof BookOpen;
-  activeGradient: string;
-  activeText: string;
+  lightBg: string;
+  lightBorder: string;
+  lightText: string;
+  darkBg: string;
+  darkBorder: string;
+  darkText: string;
   dotColor: string;
 }
 
@@ -23,17 +28,25 @@ const LEFT_ITEMS: DockItem[] = [
     id: 'notebook',
     label: 'Libreta',
     icon: BookOpen,
-    activeGradient: 'linear-gradient(135deg, rgba(255,212,204,0.92) 0%, rgba(234,227,255,0.90) 100%)',
-    activeText: '#432794',
-    dotColor: '#E85D4A',
+    lightBg: '#DDD3FA',
+    lightBorder: '#9B85E8',
+    lightText: '#281766',
+    darkBg: '#2F2552',
+    darkBorder: '#8E76E8',
+    darkText: '#EFEAFF',
+    dotColor: '#8E76E8',
   },
   {
     id: 'calendar',
     label: 'Calendario',
     icon: CalendarDays,
-    activeGradient: 'linear-gradient(135deg, rgba(255,232,190,0.92) 0%, rgba(255,212,226,0.88) 100%)',
-    activeText: '#8E204E',
-    dotColor: '#EB6B97',
+    lightBg: '#FBCFC3',
+    lightBorder: '#E3755E',
+    lightText: '#661910',
+    darkBg: '#472433',
+    darkBorder: '#E86D88',
+    darkText: '#FFE6EC',
+    dotColor: '#E86D88',
   },
 ];
 
@@ -42,21 +55,32 @@ const RIGHT_ITEMS: DockItem[] = [
     id: 'corkboard',
     label: 'Corcho',
     icon: Pin,
-    activeGradient: 'linear-gradient(135deg, rgba(202,244,224,0.94) 0%, rgba(255,238,194,0.88) 100%)',
-    activeText: '#0F5E3B',
-    dotColor: '#1F9D68',
+    lightBg: '#BBEAD2',
+    lightBorder: '#36A271',
+    lightText: '#0A472C',
+    darkBg: '#193C31',
+    darkBorder: '#34BE86',
+    darkText: '#D8FBE9',
+    dotColor: '#34BE86',
   },
   {
     id: 'history',
     label: 'Historial',
     icon: BarChart3,
-    activeGradient: 'linear-gradient(135deg, rgba(214,228,255,0.94) 0%, rgba(234,222,255,0.92) 100%)',
-    activeText: '#2643A8',
-    dotColor: '#3B6BE8',
+    lightBg: '#C8DCFF',
+    lightBorder: '#5080E8',
+    lightText: '#14337A',
+    darkBg: '#1F2F54',
+    darkBorder: '#5D8BFF',
+    darkText: '#E2ECFF',
+    dotColor: '#5D8BFF',
   },
 ];
 
 export function BottomDock({ activeTab, onSelectTab, onQuickAdd, quickAddOpen }: BottomDockProps) {
+  const { theme } = usePuchitoStore();
+  const isDark = theme === 'dark';
+
   const handleTab = (tab: AppTab) => {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       navigator.vibrate(8);
@@ -80,14 +104,25 @@ export function BottomDock({ activeTab, onSelectTab, onQuickAdd, quickAddOpen }:
           <motion.span
             layoutId="puchitoDockPill"
             transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-            style={{ background: item.activeGradient }}
-            className="absolute inset-x-0.5 inset-y-0.5 rounded-xl border border-white/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_4px_10px_-4px_rgba(35,31,27,0.18)]"
+            style={{
+              backgroundColor: isDark ? item.darkBg : item.lightBg,
+              borderColor: isDark ? item.darkBorder : item.lightBorder,
+            }}
+            className="absolute inset-x-0.5 inset-y-0.5 rounded-xl border-2 shadow-xs"
           />
         )}
         <motion.span
           animate={{ y: isActive ? -1 : 0, scale: isActive ? 1.05 : 1 }}
           transition={{ type: 'spring', stiffness: 520, damping: 28 }}
-          style={{ color: isActive ? item.activeText : '#4D453E' }}
+          style={{
+            color: isActive
+              ? isDark
+                ? item.darkText
+                : item.lightText
+              : isDark
+                ? '#BEB8CE'
+                : '#4A4139',
+          }}
           className="relative z-10 flex flex-col items-center gap-0.5"
         >
           <Icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.3 : 1.9} aria-hidden="true" />
@@ -111,10 +146,8 @@ export function BottomDock({ activeTab, onSelectTab, onQuickAdd, quickAddOpen }:
       className="fixed inset-x-0 bottom-0 z-40 flex justify-center"
     >
       <div
-        className="flex w-full max-w-3xl items-center gap-1 rounded-t-[24px] border-x border-t border-white/90 px-2 pt-1.5 shadow-[0_-10px_28px_-12px_rgba(35,31,27,0.18),inset_0_1.5px_0_rgba(255,255,255,0.96)] backdrop-blur-md [transform:translateZ(0)]"
+        className="flex w-full max-w-3xl items-center gap-1 rounded-t-[24px] border-x-2 border-t-2 border-[#D4C4B0] bg-[#FAF5EC]/97 px-2 pt-1.5 shadow-[0_-8px_24px_-10px_rgba(35,31,27,0.18)] [transform:translateZ(0)] dark:border-[#433D64] dark:bg-[#1E1C2E]/97 dark:shadow-[0_-10px_28px_-10px_rgba(0,0,0,0.65)]"
         style={{
-          background:
-            'linear-gradient(180deg, rgba(255,252,248,0.92) 0%, rgba(252,247,241,0.97) 100%)',
           paddingBottom: 'max(0.35rem, env(safe-area-inset-bottom, 0px))',
         }}
       >
@@ -133,7 +166,7 @@ export function BottomDock({ activeTab, onSelectTab, onQuickAdd, quickAddOpen }:
             whileHover={{ scale: 1.07, y: -1 }}
             whileTap={{ scale: 0.91 }}
             aria-label={quickAddOpen ? 'Cerrar' : 'Anotar'}
-            className="relative flex h-[52px] w-[52px] cursor-pointer items-center justify-center overflow-hidden rounded-full border-[3px] border-white shadow-[0_8px_20px_-5px_rgba(220,40,32,0.52),0_3px_10px_rgba(35,31,27,0.20),inset_0_2px_2px_rgba(255,255,255,0.65)]"
+            className="relative flex h-[52px] w-[52px] cursor-pointer items-center justify-center overflow-hidden rounded-full border-[3px] border-white shadow-[0_8px_20px_-5px_rgba(220,40,32,0.55),0_3px_10px_rgba(35,31,27,0.22)] dark:border-[#2C2846]"
           >
             <span
               aria-hidden="true"
@@ -154,7 +187,7 @@ export function BottomDock({ activeTab, onSelectTab, onQuickAdd, quickAddOpen }:
             <motion.span
               animate={{ rotate: quickAddOpen ? 45 : 0 }}
               transition={{ type: 'spring', stiffness: 440, damping: 24 }}
-              className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full border-[2.5px] border-[#1F1C1A] bg-white text-[#1F1C1A] shadow-[0_1px_3px_rgba(0,0,0,0.22)]"
+              className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full border-[2.5px] border-[#1F1C1A] bg-white text-[#1F1C1A]"
             >
               <Plus className="h-[15px] w-[15px]" strokeWidth={2.8} aria-hidden="true" />
             </motion.span>

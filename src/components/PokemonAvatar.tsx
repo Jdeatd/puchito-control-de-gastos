@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { getPokemonArtworkUrl, getPokemonById, getPokemonSpriteUrl } from '../lib/pokemon';
+import {
+  getPokemonArtworkUrl,
+  getPokemonById,
+  getPokemonSpriteUrl,
+  mapPokemonForTheme,
+} from '../lib/pokemon';
+import { usePuchitoStore } from '../store/usePuchitoStore';
 
 interface PokemonAvatarProps {
   id: number;
@@ -7,6 +13,7 @@ interface PokemonAvatarProps {
   size?: number;
   className?: string;
   alt?: string;
+  respectTheme?: boolean;
 }
 
 export function PokemonAvatar({
@@ -15,9 +22,14 @@ export function PokemonAvatar({
   size = 44,
   className = '',
   alt,
+  respectTheme = true,
 }: PokemonAvatarProps) {
+  const { theme } = usePuchitoStore();
+  const isDark = theme === 'dark';
+  const resolvedId = respectTheme ? mapPokemonForTheme(id, isDark) : id;
+
   const [failedStage, setFailedStage] = useState<0 | 1 | 2>(0);
-  const info = getPokemonById(id);
+  const info = getPokemonById(resolvedId);
   const label = alt ?? info.name;
 
   if (failedStage === 2) {
@@ -25,8 +37,8 @@ export function PokemonAvatar({
       <span
         role="img"
         aria-label={label}
-        style={{ width: size, height: size, backgroundColor: info.tint }}
-        className={`inline-flex shrink-0 items-center justify-center rounded-full border border-[#E6DACB] text-xs font-bold text-[#3A322D] ${className}`}
+        style={{ width: size, height: size, backgroundColor: isDark ? info.darkTint : info.tint }}
+        className={`inline-flex shrink-0 items-center justify-center rounded-full border border-[#D4C4B0] text-xs font-bold text-[#1F1B18] dark:border-[#524B78] dark:text-[#F5F2EB] ${className}`}
       >
         {info.name.slice(0, 2)}
       </span>
@@ -36,11 +48,11 @@ export function PokemonAvatar({
   const src =
     failedStage === 0
       ? mode === 'sprite'
-        ? getPokemonSpriteUrl(id)
-        : getPokemonArtworkUrl(id)
+        ? getPokemonSpriteUrl(resolvedId)
+        : getPokemonArtworkUrl(resolvedId)
       : mode === 'sprite'
-        ? getPokemonArtworkUrl(id)
-        : getPokemonSpriteUrl(id);
+        ? getPokemonArtworkUrl(resolvedId)
+        : getPokemonSpriteUrl(resolvedId);
 
   return (
     <img
@@ -52,7 +64,9 @@ export function PokemonAvatar({
       decoding="async"
       onError={() => setFailedStage((prev) => (prev === 0 ? 1 : 2))}
       style={{ width: size, height: size }}
-      className={`shrink-0 object-contain select-none ${mode === 'sprite' ? 'sprite-crisp' : ''} ${className}`}
+      className={`shrink-0 object-contain select-none ${mode === 'sprite' ? 'sprite-crisp' : ''} ${
+        isDark && respectTheme ? 'aura-glow' : ''
+      } ${className}`}
     />
   );
 }

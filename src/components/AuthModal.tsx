@@ -33,7 +33,9 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
         const res = await signUp(email.trim(), password, displayName.trim());
         if (res.error) setError(res.error);
         else if (res.needsConfirmation) {
-          setNotice('Cuenta creada. Abre el enlace de verificación en tu correo desde el celular para volver directo a Puchito.');
+          setNotice(
+            'Cuenta creada. Abre el enlace de verificación en tu correo desde el celular para volver directo a Puchito.'
+          );
         } else {
           onClose();
         }
@@ -50,7 +52,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#3A322D]/40 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#171622]/55 p-4 backdrop-blur-xs"
           onClick={onClose}
         >
           <motion.div
@@ -64,28 +66,28 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
               type="button"
               onClick={onClose}
               aria-label="Cerrar cuenta"
-              className="absolute right-3 top-3 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full hover:bg-[#F2E9DB]"
+              className="absolute right-3 top-3 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1F1B18] hover:bg-black/5 dark:text-[#F5F2EB] dark:hover:bg-white/10"
             >
               <X className="h-4 w-4" />
             </button>
 
             <div className="mb-3 flex flex-col items-center text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#E6DACB] bg-[#FFF3B8]/60 shadow-xs">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#D4C4B0] bg-[#FCE3A6]/70 dark:border-[#7C65E8] dark:bg-[#2C244A]">
                 <PokemonAvatar id={25} mode="artwork" size={56} />
               </div>
-              <h3 className="font-display mt-2 text-[22px] font-semibold leading-none text-[#231F1B]">
+              <h3 className="font-display mt-2 text-[22px] font-semibold leading-none text-[#1F1B18] dark:text-[#F5F2EB]">
                 {user ? 'Nube conectada' : 'Sincronizar en la nube'}
               </h3>
-              <p className="mt-1 text-xs font-semibold text-[#585147]">
+              <p className="mt-1 text-xs font-semibold text-[#524940] dark:text-[#BEB8CE]">
                 {user ? user.email : 'Supabase'}
               </p>
             </div>
 
             {user ? (
               <div className="space-y-2.5 pt-2">
-                <div className="flex items-center justify-center gap-2 rounded-2xl border border-[#B1E5C7] bg-[#DCF5E7] py-2.5 text-xs font-bold text-[#1B6B42]">
+                <div className="flex items-center justify-center gap-2 rounded-2xl border-2 border-[#36A271] bg-[#BBEAD2] py-2.5 text-xs font-bold text-[#0A472C] dark:bg-[#193A2F] dark:text-[#D8FBE9]">
                   <Cloud className="h-4 w-4" />
-                  Sincronización en vivo activa
+                  Sincronización activa
                 </div>
                 <button
                   type="button"
@@ -93,19 +95,19 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                     await signOut();
                     onClose();
                   }}
-                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-[#E6DACB] bg-[#FAF5EC] text-sm font-bold text-[#6E625A] hover:bg-[#FCE4E8] hover:text-[#A32948]"
+                  className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-[#D4C4B0] bg-[#FAF5EC] text-sm font-bold text-[#3A322D] hover:bg-[#FBCFC3] hover:text-[#661910] dark:border-[#4B4470] dark:bg-[#232036] dark:text-[#F5F2EB]"
                 >
                   <LogOut className="h-4 w-4" />
                   Cerrar sesión
                 </button>
               </div>
             ) : !isSupabaseConfigured ? (
-              <p className="rounded-2xl bg-[#FFF3B8] p-3 text-center text-xs font-bold text-[#73510A]">
-                Faltan las claves de Supabase en `.env`. Estás en modo demo local.
+              <p className="rounded-2xl bg-[#FCE3A6] p-3 text-center text-xs font-bold text-[#6B3F00]">
+                Faltan las claves de Supabase. Estás en modo demo local.
               </p>
             ) : (
               <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3">
-                <div className="grid grid-cols-2 gap-1 rounded-2xl bg-[#F2E9DB] p-1">
+                <div className="grid grid-cols-2 gap-1 rounded-2xl bg-[#EFE5D6] p-1 dark:bg-[#171524]">
                   <button
                     type="button"
                     onClick={() => {
@@ -114,7 +116,9 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                       setNotice(null);
                     }}
                     className={`min-h-[38px] cursor-pointer rounded-xl text-xs font-bold ${
-                      mode === 'login' ? 'bg-[#FFFDF9] text-[#3A322D] shadow-xs' : 'text-[#6E625A]'
+                      mode === 'login'
+                        ? 'bg-white text-[#1F1B18] shadow-xs dark:bg-[#352E56] dark:text-[#F5F2EB]'
+                        : 'text-[#524940] dark:text-[#BEB8CE]'
                     }`}
                   >
                     Iniciar sesión
@@ -127,7 +131,9 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                       setNotice(null);
                     }}
                     className={`min-h-[38px] cursor-pointer rounded-xl text-xs font-bold ${
-                      mode === 'signup' ? 'bg-[#FFFDF9] text-[#3A322D] shadow-xs' : 'text-[#6E625A]'
+                      mode === 'signup'
+                        ? 'bg-white text-[#1F1B18] shadow-xs dark:bg-[#352E56] dark:text-[#F5F2EB]'
+                        : 'text-[#524940] dark:text-[#BEB8CE]'
                     }`}
                   >
                     Crear cuenta
@@ -136,19 +142,23 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
 
                 {mode === 'signup' && (
                   <label className="block">
-                    <span className="mb-1 block text-xs font-bold text-[#5A4E46]">Nombre</span>
+                    <span className="mb-1 block text-xs font-bold text-[#524940] dark:text-[#BEB8CE]">
+                      Nombre
+                    </span>
                     <input
                       type="text"
                       placeholder="Ej: Mi libreta"
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
-                      className="w-full rounded-xl border border-[#E6DACB] bg-[#FAF5EC] px-3 py-2.5 text-sm font-semibold text-[#3A322D]"
+                      className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1F1B18] dark:text-[#F5F2EB]"
                     />
                   </label>
                 )}
 
                 <label className="block">
-                  <span className="mb-1 block text-xs font-bold text-[#5A4E46]">Correo</span>
+                  <span className="mb-1 block text-xs font-bold text-[#524940] dark:text-[#BEB8CE]">
+                    Correo
+                  </span>
                   <input
                     type="email"
                     required
@@ -156,12 +166,14 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                     placeholder="tu@correo.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-xl border border-[#E6DACB] bg-[#FAF5EC] px-3 py-2.5 text-sm font-semibold text-[#3A322D]"
+                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1F1B18] dark:text-[#F5F2EB]"
                   />
                 </label>
 
                 <label className="block">
-                  <span className="mb-1 block text-xs font-bold text-[#5A4E46]">Contraseña</span>
+                  <span className="mb-1 block text-xs font-bold text-[#524940] dark:text-[#BEB8CE]">
+                    Contraseña
+                  </span>
                   <input
                     type="password"
                     required
@@ -170,17 +182,17 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                     placeholder="Mínimo 6 caracteres"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-xl border border-[#E6DACB] bg-[#FAF5EC] px-3 py-2.5 text-sm font-semibold text-[#3A322D]"
+                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1F1B18] dark:text-[#F5F2EB]"
                   />
                 </label>
 
                 {error && (
-                  <p className="rounded-xl bg-[#FCE4E8] px-3 py-2 text-xs font-bold text-[#A32948]">
+                  <p className="rounded-xl border border-[#E3755E] bg-[#FBCFC3] px-3 py-2 text-xs font-bold text-[#661910] dark:bg-[#432229] dark:text-[#FFE8E3]">
                     {error}
                   </p>
                 )}
                 {notice && (
-                  <p className="rounded-xl bg-[#DCF5E7] px-3 py-2 text-xs font-bold text-[#1B6B42]">
+                  <p className="rounded-xl border border-[#36A271] bg-[#BBEAD2] px-3 py-2 text-xs font-bold text-[#0A472C] dark:bg-[#193A2F] dark:text-[#D8FBE9]">
                     {notice}
                   </p>
                 )}
@@ -188,21 +200,21 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="min-h-[46px] w-full cursor-pointer rounded-2xl bg-[#8B6CC1] text-sm font-bold text-white shadow-xs transition hover:brightness-105 disabled:opacity-50"
+                  className="min-h-[46px] w-full cursor-pointer rounded-2xl bg-[#7B5CE0] text-sm font-bold text-white shadow-xs transition hover:brightness-105 disabled:opacity-50"
                 >
                   {loading
                     ? 'Conectando...'
                     : mode === 'login'
-                      ? 'Entrar a mi cuaderno'
-                      : 'Crear mi cuenta gratis'}
+                      ? 'Entrar'
+                      : 'Crear cuenta'}
                 </button>
 
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[38px] w-full cursor-pointer text-xs font-bold text-[#6E625A] hover:underline"
+                  className="min-h-[36px] w-full cursor-pointer text-xs font-bold text-[#524940] hover:underline dark:text-[#BEB8CE]"
                 >
-                  Seguir probando en modo demo
+                  Seguir en modo demo
                 </button>
               </form>
             )}

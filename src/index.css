@@ -1,45 +1,55 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "PT Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "PT Mono", ui-monospace, monospace;
 
-  --color-paper: #FAF6F0;
-  --color-paper-deep: #EFE7DA;
-  --color-card: #FFFDFB;
-  --color-ink: #231F1B;
-  --color-ink-muted: #554D45;
-  --color-line: #E0D5C5;
+  --color-paper: #F4EDE2;
+  --color-paper-deep: #E8DDCE;
+  --color-card: #FFFDF9;
+  --color-ink: #1F1B18;
+  --color-ink-muted: #524940;
+  --color-line: #D4C4B0;
   --color-primary: #1F9D68;
   --color-accent: #7B5CE0;
   --color-coral: #E85D4A;
 }
 
 :root {
-  --bg-paper: #FAF6F0;
-  --bg-card: #FFFDFB;
-  --ink-primary: #231F1B;
-  --ink-muted: #554D45;
-  --line-warm: #E0D5C5;
-  --debossed-bg: #F1E9DD;
+  --bg-paper: #F4EDE2;
+  --bg-card: #FFFDF9;
+  --ink-primary: #1F1B18;
+  --ink-muted: #524940;
+  --line-warm: #D4C4B0;
+  --debossed-bg: #EDE2D2;
 
   /* Vivid color-theory category tokens (WCAG AA) */
-  --cat-fixed-bg: #FFE4DF;
-  --cat-fixed-text: #9E2B1E;
-  --cat-fixed-accent: #E85D4A;
+  --cat-fixed-bg: #FBCFC3;
+  --cat-fixed-text: #7A1F14;
+  --cat-fixed-accent: #E05A45;
 
-  --cat-leisure-bg: #FFF0CC;
-  --cat-leisure-text: #8A5200;
-  --cat-leisure-accent: #F2A922;
+  --cat-leisure-bg: #FCE3A6;
+  --cat-leisure-text: #6B3F00;
+  --cat-leisure-accent: #E39914;
 
-  --cat-savings-bg: #D4F5E5;
-  --cat-savings-text: #0F5E3B;
+  --cat-savings-bg: #BBEAD2;
+  --cat-savings-text: #0A4D2F;
   --cat-savings-accent: #1F9D68;
 
-  --cat-debt-bg: #EAE3FF;
-  --cat-debt-text: #432794;
-  --cat-debt-accent: #7B5CE0;
+  --cat-debt-bg: #DDD3FA;
+  --cat-debt-text: #351E78;
+  --cat-debt-accent: #7354D9;
+}
+
+html.dark {
+  --bg-paper: #171622;
+  --bg-card: #222031;
+  --ink-primary: #F5F2EB;
+  --ink-muted: #BEB8CE;
+  --line-warm: #3D3856;
+  --debossed-bg: #151320;
 }
 
 html,
@@ -66,74 +76,77 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Fast 60 FPS luminous translucent cards (no heavy backdrop blur on scrolling nodes) */
+/* Crisp separated cards (distinct mid-tone borders so every section pops clearly) */
 .paper-card,
 .liquid-glass {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 253, 250, 0.90) 0%,
-    rgba(255, 250, 245, 0.80) 55%,
-    rgba(255, 253, 250, 0.86) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(155deg, rgba(255, 253, 249, 0.96) 0%, rgba(252, 247, 240, 0.92) 100%);
+  border: 1.5px solid #D8C9B6;
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
-    inset 0 -1px 2px rgba(35, 31, 27, 0.03),
-    0 10px 26px -12px rgba(35, 31, 27, 0.14),
-    0 2px 6px -2px rgba(35, 31, 27, 0.05);
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 8px 22px -10px rgba(35, 31, 27, 0.14),
+    0 2px 5px -2px rgba(35, 31, 27, 0.06);
 }
 
-/* Lightweight GPU-promoted Liquid Glass strictly for fixed small chrome (dock & header) */
-.liquid-dock {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 253, 250, 0.82) 0%,
-    rgba(255, 250, 246, 0.72) 100%
-  );
-  backdrop-filter: blur(12px) saturate(145%);
-  -webkit-backdrop-filter: blur(12px) saturate(145%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
+html.dark .paper-card,
+html.dark .liquid-glass {
+  background: linear-gradient(145deg, rgba(38, 35, 56, 0.95) 0%, rgba(28, 26, 43, 0.94) 100%);
+  border: 1.5px solid #48426A;
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 3px rgba(35, 31, 27, 0.05),
-    0 16px 36px -12px rgba(35, 31, 27, 0.22),
-    0 4px 10px -2px rgba(35, 31, 27, 0.08);
-  transform: translateZ(0);
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 12px 28px -12px rgba(0, 0, 0, 0.55);
 }
 
-/* Fast luminous pill (no blur filter overhead) */
+/* Crisp pills */
 .liquid-pill {
-  background: linear-gradient(
-    135deg,
-    rgba(255, 253, 250, 0.92) 0%,
-    rgba(255, 248, 240, 0.78) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(135deg, #FFFDF9 0%, #F2E9DC 100%);
+  border: 1.5px solid #D5C4AE;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    0 3px 10px -4px rgba(35, 31, 27, 0.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 8px -3px rgba(35, 31, 27, 0.12);
+}
+
+html.dark .liquid-pill {
+  background: linear-gradient(135deg, #322E4D 0%, #27243D 100%);
+  border: 1.5px solid #524B78;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 3px 10px -4px rgba(0, 0, 0, 0.45);
 }
 
 /* Recessed debossed inline input slot */
 .debossed-input {
-  background: linear-gradient(180deg, rgba(235, 226, 212, 0.78) 0%, rgba(255, 251, 245, 0.88) 100%);
-  border: 1px solid rgba(212, 200, 182, 0.85);
-  box-shadow:
-    inset 0 1.5px 3px rgba(35, 31, 27, 0.10),
-    0 1px 0 rgba(255, 255, 255, 0.8);
+  background: #EFE5D6;
+  border: 1.5px solid #CBB9A1;
+  box-shadow: inset 0 1.5px 3px rgba(35, 31, 27, 0.12);
   transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
 }
 
 .debossed-input:focus-within {
   border-color: #1F9D68;
-  background: rgba(255, 253, 250, 0.98);
+  background: #FFFDF9;
   box-shadow:
     inset 0 1px 2px rgba(31, 157, 104, 0.08),
-    0 0 0 3px rgba(31, 157, 104, 0.18);
+    0 0 0 3px rgba(31, 157, 104, 0.22);
+}
+
+html.dark .debossed-input {
+  background: #151320;
+  border: 1.5px solid #4E4870;
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .debossed-input:focus-within {
+  border-color: #34BE86;
+  background: #1E1C2F;
+  box-shadow: 0 0 0 3px rgba(52, 190, 134, 0.25);
 }
 
 .perforated-divider {
-  border-top: 1.5px dashed rgba(210, 198, 182, 0.78);
+  border-top: 1.5px dashed #D2C2AE;
+}
+
+html.dark .perforated-divider {
+  border-top: 1.5px dashed #454066;
 }
 
 .spiral-ring {
@@ -161,11 +174,23 @@ body {
     0 12px 26px -12px rgba(68, 42, 20, 0.24);
 }
 
+html.dark .corkboard-surface {
+  background-color: #3A2C2A;
+  background-image:
+    radial-gradient(rgba(18, 12, 16, 0.35) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(145, 110, 92, 0.20) 1.5px, transparent 1.5px),
+    linear-gradient(135deg, #433330 0%, #312525 50%, #3B2D2B 100%);
+  border: 9px solid #261C1B;
+  box-shadow:
+    inset 0 3px 12px rgba(0, 0, 0, 0.55),
+    0 12px 28px -12px rgba(0, 0, 0, 0.65);
+}
+
 .postit-card {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 3px 6px rgba(35, 31, 27, 0.10),
-    0 8px 16px -8px rgba(35, 31, 27, 0.18);
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 4px 8px rgba(35, 31, 27, 0.14),
+    0 10px 18px -8px rgba(35, 31, 27, 0.22);
 }
 
 .pushpin {
@@ -173,17 +198,18 @@ body {
   height: 17px;
   border-radius: 9999px;
   box-shadow:
-    0 3px 5px rgba(42, 28, 16, 0.30),
-    inset 0 2px 3px rgba(255, 255, 255, 0.6),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.16);
+    0 3px 5px rgba(42, 28, 16, 0.35),
+    inset 0 2px 3px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.18);
+}
+
+/* Aura glow for Dark/Legendary Pokémon in dark mode */
+.aura-glow {
+  filter: drop-shadow(0 0 7px rgba(155, 114, 245, 0.72));
 }
 
 .pb-dock-safe {
   padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
-}
-
-.dock-safe-bottom {
-  bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px));
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -225,5 +251,9 @@ input[type="number"] {
 }
 
 .highlighter-mint {
-  background: linear-gradient(180deg, transparent 62%, rgba(212, 245, 229, 0.9) 62%);
+  background: linear-gradient(180deg, transparent 62%, rgba(187, 234, 210, 0.9) 62%);
+}
+
+html.dark .highlighter-mint {
+  background: linear-gradient(180deg, transparent 62%, rgba(34, 197, 139, 0.34) 62%);
 }

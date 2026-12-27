@@ -26,14 +26,15 @@ const AuthModal = lazy(() =>
 
 function ViewFallback() {
   return (
-    <div className="paper-card flex h-44 items-center justify-center rounded-[28px] text-xs font-bold text-[#554D45]">
+    <div className="paper-card flex h-44 items-center justify-center rounded-[28px] text-xs font-bold text-[#524940] dark:text-[#BEB8CE]">
       Cargando...
     </div>
   );
 }
 
 function PuchitoShell() {
-  const { currentMonthKey } = usePuchitoStore();
+  const { currentMonthKey, theme } = usePuchitoStore();
+  const isDark = theme === 'dark';
   const [activeTab, setActiveTab] = useState<AppTab>('notebook');
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [quickPreset, setQuickPreset] = useState<{
@@ -59,31 +60,38 @@ function PuchitoShell() {
     if (activeTab === 'history') {
       return { primary: '#3B6BE8', secondary: '#8A56E2' };
     }
-    return { primary: '#E85D4A', secondary: '#7B5CE0' };
-  }, [activeTab, currentMonthKey]);
+    return isDark
+      ? { primary: '#7C5CFF', secondary: '#E85D4A' }
+      : { primary: '#E85D4A', secondary: '#7B5CE0' };
+  }, [activeTab, currentMonthKey, isDark]);
 
   return (
     <div className="relative min-h-dvh">
-      {/* Zero-cost pre-feathered CSS radial gradients (0px filter blur = smooth 60 FPS on Android WebView) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 transition-colors duration-500"
+        className="pointer-events-none fixed inset-0 -z-10 transition-colors duration-300"
         style={{
-          backgroundColor: '#FAF6F0',
-          backgroundImage: `
-            radial-gradient(circle at 12% 8%, ${ambient.primary}40 0%, transparent 46%),
-            radial-gradient(circle at 88% 12%, ${ambient.secondary}3C 0%, transparent 48%),
-            radial-gradient(ellipse 90% 42% at 50% 100%, ${ambient.primary}48 0%, ${ambient.secondary}2C 48%, transparent 78%)
-          `,
+          backgroundColor: isDark ? '#171622' : '#F4EDE2',
+          backgroundImage: isDark
+            ? `
+              radial-gradient(circle at 12% 8%, ${ambient.primary}38 0%, transparent 48%),
+              radial-gradient(circle at 88% 12%, ${ambient.secondary}30 0%, transparent 50%),
+              radial-gradient(ellipse 90% 38% at 50% 100%, ${ambient.primary}38 0%, transparent 75%)
+            `
+            : `
+              radial-gradient(circle at 12% 8%, ${ambient.primary}2E 0%, transparent 46%),
+              radial-gradient(circle at 88% 12%, ${ambient.secondary}2C 0%, transparent 48%),
+              radial-gradient(ellipse 90% 38% at 50% 100%, ${ambient.primary}32 0%, transparent 76%)
+            `,
         }}
       />
 
       <TopHeader onOpenAuth={() => setAuthOpen(true)} />
 
-      <main className="pb-dock-safe mx-auto w-full max-w-3xl px-3 pt-3.5 sm:px-5 sm:pt-5">
+      <main className="pb-dock-safe mx-auto w-full max-w-3xl px-3 pt-3 sm:px-5 sm:pt-4">
         <motion.div
           key={activeTab}
-          initial={{ opacity: 0.72, y: 6 }}
+          initial={{ opacity: 0.78, y: 5 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
         >

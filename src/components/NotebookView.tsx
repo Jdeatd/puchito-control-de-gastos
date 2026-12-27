@@ -85,12 +85,14 @@ function InlineEuroInput({ expense, onCommit }: InlineEuroInputProps) {
             }
           }}
           className={`w-full bg-transparent text-right text-[14px] font-bold focus:outline-none tabular-nums ${
-            overBudget ? 'text-[#8C2240]' : 'text-[#231F1B]'
+            overBudget
+              ? 'text-[#A31D3A] dark:text-[#FF8AA0]'
+              : 'text-[#1F1B18] dark:text-[#F5F2EB]'
           }`}
         />
-        <span className="ml-0.5 text-xs font-bold text-[#585147]">€</span>
+        <span className="ml-0.5 text-xs font-bold text-[#524940] dark:text-[#BEB8CE]">€</span>
       </div>
-      <span className="mt-0.5 pr-1 text-[10px] font-bold text-[#6E655B] tabular-nums">
+      <span className="mt-0.5 pr-1 text-[10px] font-bold text-[#524940] tabular-nums dark:text-[#A9A2BC]">
         plan {formatEUR(expense.budget_amount)}
       </span>
     </div>
@@ -165,12 +167,24 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
 
   const moodChip = useMemo(() => {
     if (remaining < 0) {
-      return { id: 143, label: 'Sobre límite', cls: 'bg-[#FBE3D8]/90 text-[#5C2818] border-[#F0C7B5]' };
+      return {
+        id: 143,
+        label: 'Sobre límite',
+        cls: 'bg-[#FBCFC3] text-[#661910] border-[#E3755E] dark:bg-[#4A1E2A] dark:text-[#FFE3E8] dark:border-[#F05A74]',
+      };
     }
     if (spentRatio > 0.85) {
-      return { id: 175, label: 'Casi al límite', cls: 'bg-[#FAECC8]/90 text-[#4F3A0D] border-[#ECD79F]' };
+      return {
+        id: 175,
+        label: 'Casi al límite',
+        cls: 'bg-[#FCE3A6] text-[#6B3F00] border-[#D9A026] dark:bg-[#423217] dark:text-[#FCE3A6] dark:border-[#E0A92D]',
+      };
     }
-    return { id: 25, label: 'En tu plan', cls: 'bg-[#D7ECDF]/90 text-[#184431] border-[#B3DAC3]' };
+    return {
+      id: 25,
+      label: 'En tu plan',
+      cls: 'bg-[#BBEAD2] text-[#0A472C] border-[#36A271] dark:bg-[#193A2F] dark:text-[#D8FBE9] dark:border-[#34BE86]',
+    };
   }, [remaining, spentRatio]);
 
   const paidCount = currentExpenses.filter((e) => e.is_paid).length;
@@ -183,7 +197,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
         particleCount: 55,
         spread: 62,
         origin: { y: 0.72 },
-        colors: ['#D4785A', '#D69F38', '#4E9475', '#8273B8', '#FAECC8'],
+        colors: ['#E85D4A', '#F2A922', '#1F9D68', '#7B5CE0', '#FCE3A6'],
       });
       setCelebrationMsg('¡Fijos del mes pagados!');
       setTimeout(() => setCelebrationMsg(null), 3200);
@@ -233,7 +247,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
             initial={{ opacity: 0, y: -12, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.96 }}
-            className="liquid-glass flex items-center gap-2 rounded-2xl border-[#B3DAC3] px-3.5 py-2.5 text-xs font-bold text-[#184431]"
+            className="flex items-center gap-2 rounded-2xl border-2 border-[#36A271] bg-[#BBEAD2] px-3.5 py-2.5 text-xs font-bold text-[#0A472C] dark:border-[#34BE86] dark:bg-[#193A2F] dark:text-[#D8FBE9]"
           >
             <PokemonAvatar id={25} mode="sprite" size={30} />
             <span>{celebrationMsg}</span>
@@ -241,166 +255,166 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
         )}
       </AnimatePresence>
 
-      {/* Main Liquid Glass Summary Hero */}
-      <section className="liquid-glass relative overflow-hidden rounded-[28px] p-4 sm:p-5">
-        {/* Soft specular rainbow reflection */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-gradient-to-br from-[#FBE3D8]/70 via-[#E5E0F6]/55 to-transparent blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-10 -left-10 h-32 w-32 rounded-full bg-gradient-to-tr from-[#D7ECDF]/70 via-[#FAECC8]/55 to-transparent blur-2xl"
-        />
-
-        <div className="relative z-10">
-          {/* Header row */}
-          <div className="mb-3 flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <h2 className="font-display text-[26px] font-semibold leading-tight text-[#231F1B]">
-                {formatMonthTitle(currentMonthKey)}
-              </h2>
-              <span
-                className={`mt-1 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-bold backdrop-blur-md ${moodChip.cls}`}
-              >
-                <PokemonAvatar id={moodChip.id} mode="sprite" size={22} />
-                {moodChip.label}
-              </span>
-            </div>
+      {/* Main Summary Hero */}
+      <section className="paper-card relative overflow-hidden rounded-[28px] p-4 sm:p-5">
+        {/* Header row */}
+        <div className="mb-3 flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="font-display text-[26px] font-semibold leading-tight text-[#1F1B18] dark:text-[#F5F2EB]">
+              {formatMonthTitle(currentMonthKey)}
+            </h2>
             <button
               type="button"
               onClick={openPctEditor}
-              aria-label="Regla 50/30/20"
-              className="liquid-pill flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[11px] font-bold text-[#231F1B] transition active:scale-95 tabular-nums"
+              aria-label="Ajustar regla de presupuesto"
+              className={`mt-1 inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-2.5 py-0.5 text-[11px] font-bold transition active:scale-95 ${moodChip.cls}`}
             >
-              <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
-              {currentBudget.pct_fixed}/{currentBudget.pct_leisure}/{currentBudget.pct_savings}
+              <PokemonAvatar id={moodChip.id} mode="sprite" size={22} />
+              {moodChip.label}
             </button>
           </div>
+          <button
+            type="button"
+            onClick={openPctEditor}
+            aria-label="Regla 50/30/20"
+            className="liquid-pill flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[11px] font-bold text-[#1F1B18] transition active:scale-95 tabular-nums dark:text-[#F5F2EB]"
+          >
+            <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
+            {currentBudget.pct_fixed}/{currentBudget.pct_leisure}/{currentBudget.pct_savings}
+          </button>
+        </div>
 
-          {/* Metrics + Donut grid */}
-          <div className="grid grid-cols-1 items-center gap-3.5 sm:grid-cols-[1.25fr_1fr]">
-            <div className="space-y-2">
-              {/* Ingresos pill */}
+        {/* Distinct Mid-Tone Pastel Boxes + Snorlax */}
+        <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-[1.25fr_1fr]">
+          <div className="space-y-2.5">
+            {/* Box 1: Ingresos (Distinct Lavender) */}
+            <button
+              type="button"
+              onClick={() => setShowIncomesModal(true)}
+              className="flex w-full cursor-pointer items-center justify-between rounded-2xl border-2 border-[#9B85E8] bg-[#DDD3FA] px-3.5 py-2.5 text-left text-[#281766] shadow-xs transition hover:brightness-97 active:scale-[0.99] dark:border-[#8E76E8] dark:bg-[#2C244A] dark:text-[#F1ECFF]"
+            >
+              <div className="flex items-baseline gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wide opacity-85">
+                  Ingresos
+                </span>
+                <AnimatedEuro
+                  value={totalIncome}
+                  className="font-display text-[22px] font-semibold"
+                />
+              </div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#281766] px-2.5 py-1 text-[11px] font-bold text-white dark:bg-[#8E76E8] dark:text-[#171622]">
+                <Pencil className="h-3 w-3" aria-hidden="true" />
+                Editar
+              </span>
+            </button>
+
+            {/* Box 2 (Coral) + Box 3 (Mint/Rose) — unmistakably distinct */}
+            <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
-                onClick={() => setShowIncomesModal(true)}
-                className="flex w-full cursor-pointer items-center justify-between rounded-2xl border border-white/80 bg-white/50 px-3.5 py-2 text-left transition hover:bg-white/75 active:scale-[0.99]"
+                onClick={() => onOpenQuickAdd()}
+                className="group flex cursor-pointer flex-col items-start rounded-2xl border-2 border-[#E3755E] bg-[#FBCFC3] px-3 py-2.5 text-left text-[#661910] shadow-xs transition hover:brightness-97 active:scale-[0.98] dark:border-[#E86D58] dark:bg-[#432229] dark:text-[#FFE8E3]"
               >
-                <div className="flex items-baseline gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wide text-[#585147]">
-                    Ingresos
+                <div className="flex w-full items-center justify-between gap-1">
+                  <span className="text-[11px] font-bold">Gastado</span>
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#7A1F14] px-1.5 py-0.5 text-[10px] font-bold text-white dark:bg-[#E86D58] dark:text-[#1F1215]">
+                    <Plus className="h-2.5 w-2.5" aria-hidden="true" />
+                    Anotar
                   </span>
-                  <AnimatedEuro value={totalIncome} className="font-display text-[20px] font-semibold text-[#231F1B]" />
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/75 px-2 py-0.5 text-[11px] font-bold text-[#255343] shadow-xs">
-                  <Pencil className="h-3 w-3" aria-hidden="true" />
-                  Editar
-                </span>
+                <AnimatedEuro
+                  value={totalActual}
+                  className="font-display mt-1.5 text-[23px] font-semibold leading-none"
+                />
               </button>
 
-              {/* Total gastado (interactive) + Queda por gastar */}
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => onOpenQuickAdd()}
-                  className="group flex cursor-pointer flex-col items-start rounded-2xl border border-[#F0C7B5]/80 bg-gradient-to-br from-[#FBE3D8]/85 to-[#FFFDF9]/75 px-3 py-2.5 text-left shadow-xs backdrop-blur-md transition hover:brightness-98 active:scale-[0.98]"
-                >
-                  <div className="flex w-full items-center justify-between">
-                    <span className="text-[11px] font-bold text-[#5C2818]">Total gastado</span>
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-[#5C2818] px-1.5 py-0.5 text-[10px] font-bold text-white transition group-hover:scale-105">
-                      <Plus className="h-2.5 w-2.5" aria-hidden="true" />
-                      Anotar
-                    </span>
-                  </div>
-                  <AnimatedEuro
-                    value={totalActual}
-                    className="font-display mt-1 text-[22px] font-semibold leading-none text-[#231F1B]"
-                  />
-                </button>
-
-                <div
-                  className={`flex flex-col justify-between rounded-2xl border px-3 py-2.5 backdrop-blur-md ${
-                    remaining >= 0
-                      ? 'border-[#B3DAC3]/85 bg-gradient-to-br from-[#D7ECDF]/85 to-[#FFFDF9]/75'
-                      : 'border-[#F0C7B5]/90 bg-gradient-to-br from-[#FBE3D8]/95 to-[#F6D9D5]/80'
-                  }`}
-                >
+              <button
+                type="button"
+                onClick={() => onOpenQuickAdd({ category: 'savings' })}
+                className={`flex cursor-pointer flex-col items-start rounded-2xl border-2 px-3 py-2.5 text-left shadow-xs transition hover:brightness-97 active:scale-[0.98] ${
+                  remaining >= 0
+                    ? 'border-[#36A271] bg-[#BBEAD2] text-[#0A472C] dark:border-[#34BE86] dark:bg-[#193A2F] dark:text-[#D8FBE9]'
+                    : 'border-[#D9465F] bg-[#FBC5CE] text-[#6E1224] dark:border-[#F05A74] dark:bg-[#4A1E2A] dark:text-[#FFE3E8]'
+                }`}
+              >
+                <div className="flex w-full items-center justify-between gap-1">
+                  <span className="text-[11px] font-bold">Queda</span>
                   <span
-                    className={`text-[11px] font-bold ${
-                      remaining >= 0 ? 'text-[#184431]' : 'text-[#5C2818]'
+                    className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold text-white ${
+                      remaining >= 0
+                        ? 'bg-[#0A4D2F] dark:bg-[#34BE86] dark:text-[#0C261C]'
+                        : 'bg-[#8F1D32] dark:bg-[#F05A74] dark:text-[#2A0E15]'
                     }`}
                   >
-                    Queda
+                    <Plus className="h-2.5 w-2.5" aria-hidden="true" />
+                    Ahorrar
                   </span>
-                  <AnimatedEuro
-                    value={remaining}
-                    className={`font-display mt-1 text-[22px] font-semibold leading-none ${
-                      remaining >= 0 ? 'text-[#184431]' : 'text-[#8C2240]'
-                    }`}
-                  />
                 </div>
-              </div>
-
-              {/* Compact 50/30/20 bars */}
-              <div className="space-y-1.5 pt-1">
-                {(
-                  [
-                    {
-                      label: `Fijos ${currentBudget.pct_fixed}%`,
-                      actual: byCategory.fixed + byCategory.debt,
-                      target: (totalIncome * currentBudget.pct_fixed) / 100,
-                      color: 'linear-gradient(90deg, #E85D4A 0%, #7B5CE0 100%)',
-                    },
-                    {
-                      label: `Ocio ${currentBudget.pct_leisure}%`,
-                      actual: byCategory.leisure,
-                      target: (totalIncome * currentBudget.pct_leisure) / 100,
-                      color: 'linear-gradient(90deg, #F5BE42 0%, #E88A1A 100%)',
-                    },
-                    {
-                      label: `Ahorro ${currentBudget.pct_savings}%`,
-                      actual: byCategory.savings,
-                      target: (totalIncome * currentBudget.pct_savings) / 100,
-                      color: 'linear-gradient(90deg, #32C488 0%, #1F9D68 100%)',
-                    },
-                  ] as const
-                ).map((bar) => {
-                  const pct = bar.target > 0 ? Math.min(100, (bar.actual / bar.target) * 100) : 0;
-                  return (
-                    <div key={bar.label} className="space-y-0.5">
-                      <div className="flex justify-between text-[11px] font-bold text-[#585147]">
-                        <span>{bar.label}</span>
-                        <span className="tabular-nums">
-                          {formatEUR(bar.actual)} / {formatEUR(bar.target)}
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAE2D1]/90">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${pct}%` }}
-                          transition={{ type: 'spring', stiffness: 180, damping: 24 }}
-                          style={{ background: bar.color }}
-                          className="h-full rounded-full"
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                <AnimatedEuro
+                  value={remaining}
+                  className="font-display mt-1.5 text-[23px] font-semibold leading-none"
+                />
+              </button>
             </div>
 
-            {/* Interactive Snorlax-shaped belly chart */}
-            <SnorlaxChart
-              byCategory={byCategory}
-              totalActual={totalActual}
-              spentPct={totalIncome > 0 ? Math.round(spentRatio * 100) : 0}
-            />
+            {/* Distinct 50/30/20 bars */}
+            <div className="space-y-1.5 rounded-2xl border border-[#D4C4B0] bg-[#F4EDE2]/70 p-2.5 dark:border-[#3F3A5C] dark:bg-[#191726]/75">
+              {(
+                [
+                  {
+                    label: `Fijos ${currentBudget.pct_fixed}%`,
+                    actual: byCategory.fixed + byCategory.debt,
+                    target: (totalIncome * currentBudget.pct_fixed) / 100,
+                    color: 'linear-gradient(90deg, #E85D4A 0%, #7B5CE0 100%)',
+                  },
+                  {
+                    label: `Ocio ${currentBudget.pct_leisure}%`,
+                    actual: byCategory.leisure,
+                    target: (totalIncome * currentBudget.pct_leisure) / 100,
+                    color: 'linear-gradient(90deg, #F5BE42 0%, #E88A1A 100%)',
+                  },
+                  {
+                    label: `Ahorro ${currentBudget.pct_savings}%`,
+                    actual: byCategory.savings,
+                    target: (totalIncome * currentBudget.pct_savings) / 100,
+                    color: 'linear-gradient(90deg, #32C488 0%, #1F9D68 100%)',
+                  },
+                ] as const
+              ).map((bar) => {
+                const pct = bar.target > 0 ? Math.min(100, (bar.actual / bar.target) * 100) : 0;
+                return (
+                  <div key={bar.label} className="space-y-0.5">
+                    <div className="flex justify-between text-[11px] font-bold text-[#3A322D] dark:text-[#DFDAED]">
+                      <span>{bar.label}</span>
+                      <span className="tabular-nums">
+                        {formatEUR(bar.actual)} / {formatEUR(bar.target)}
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#DDD1C0] dark:bg-[#332F4C]">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${pct}%` }}
+                        transition={{ type: 'spring', stiffness: 180, damping: 24 }}
+                        style={{ background: bar.color }}
+                        className="h-full rounded-full"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
+
+          {/* Interactive Snorlax / Shadow Snorlax chart */}
+          <SnorlaxChart
+            byCategory={byCategory}
+            totalActual={totalActual}
+            spentPct={totalIncome > 0 ? Math.round(spentRatio * 100) : 0}
+          />
         </div>
       </section>
 
-      {/* Animated Liquid Glass Category Filter Pills */}
+      {/* Distinct Bordered Category Filter Pills */}
       <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
         {FILTER_OPTIONS.map((opt) => {
           const active = filter === opt.id;
@@ -409,38 +423,33 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
               key={opt.id}
               type="button"
               onClick={() => setFilter(opt.id)}
-              className={`relative min-h-[36px] shrink-0 cursor-pointer rounded-full px-3.5 text-xs font-bold transition active:scale-95 ${
-                active ? 'text-[#231F1B]' : 'text-[#585147]'
+              className={`relative min-h-[36px] shrink-0 cursor-pointer rounded-full border-2 px-3.5 text-xs font-bold transition active:scale-95 ${
+                active
+                  ? 'border-[#1F1B18] bg-[#FFFDF9] text-[#1F1B18] shadow-xs dark:border-[#9B85E8] dark:bg-[#332B59] dark:text-[#F5F2EB]'
+                  : 'border-[#D4C4B0] bg-[#FAF5EC] text-[#524940] dark:border-[#3D3856] dark:bg-[#232036] dark:text-[#BEB8CE]'
               }`}
             >
-              {active && (
-                <motion.span
-                  layoutId="categoryFilterPill"
-                  transition={{ type: 'spring', stiffness: 460, damping: 32 }}
-                  className="liquid-pill absolute inset-0 rounded-full bg-gradient-to-r from-[#FBE3D8]/90 via-[#FFFDF9]/90 to-[#E5E0F6]/90"
-                />
-              )}
-              <span className="relative z-10">{opt.label}</span>
+              {opt.label}
             </button>
           );
         })}
       </div>
 
-      {/* Expense Ledger with Inline Debossed Real € Editor */}
-      <section className="liquid-glass overflow-hidden rounded-[28px]">
-        <div className="flex items-center justify-between border-b border-dashed border-[#DDD2BE] px-4 py-3 sm:px-5">
+      {/* Expense Ledger with Direct Inline Real € Input */}
+      <section className="paper-card overflow-hidden rounded-[28px]">
+        <div className="flex items-center justify-between border-b-2 border-dashed border-[#D2C2AE] px-4 py-3 dark:border-[#454066] sm:px-5">
           <div className="flex items-baseline gap-2">
-            <h3 className="font-display text-[20px] font-semibold leading-none text-[#231F1B]">
+            <h3 className="font-display text-[20px] font-semibold leading-none text-[#1F1B18] dark:text-[#F5F2EB]">
               Gastos
             </h3>
-            <span className="text-[11px] font-bold text-[#585147] tabular-nums">
+            <span className="text-[11px] font-bold text-[#524940] tabular-nums dark:text-[#BEB8CE]">
               {paidCount}/{currentExpenses.length}
             </span>
           </div>
           <button
             type="button"
             onClick={() => onOpenQuickAdd({ category: filter === 'all' ? 'fixed' : filter })}
-            className="flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full bg-[#255343] px-3.5 text-xs font-bold text-white shadow-xs transition hover:brightness-105 active:scale-95"
+            className="flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full bg-[#1F9D68] px-3.5 text-xs font-bold text-white shadow-xs transition hover:brightness-105 active:scale-95"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Añadir
@@ -451,8 +460,10 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
           <AnimatePresence initial={false}>
             {filteredExpenses.length === 0 ? (
               <div className="flex flex-col items-center gap-2 px-6 py-9 text-center">
-                <PokemonAvatar id={172} mode="artwork" size={56} />
-                <p className="text-sm font-bold text-[#585147]">Sin gastos aquí</p>
+                <PokemonAvatar id={172} mode="artwork" size={58} />
+                <p className="text-sm font-bold text-[#524940] dark:text-[#BEB8CE]">
+                  Sin gastos aquí
+                </p>
               </div>
             ) : (
               filteredExpenses.map((expense, idx) => {
@@ -466,7 +477,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                     transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                     className={`flex items-center gap-1.5 px-2.5 py-2.5 sm:px-4 ${
                       idx > 0 ? 'perforated-divider' : ''
-                    } ${expense.is_paid ? 'bg-[#F5EFE2]/45' : ''}`}
+                    } ${expense.is_paid ? 'bg-[#EFE7DA]/55 dark:bg-[#191727]/60' : ''}`}
                   >
                     {/* Checkbox */}
                     <button
@@ -479,8 +490,8 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                       <motion.span
                         animate={{
                           scale: expense.is_paid ? [1, 1.16, 1] : 1,
-                          backgroundColor: expense.is_paid ? '#255343' : 'rgba(255,253,249,0.85)',
-                          borderColor: expense.is_paid ? '#255343' : '#C9BFA9',
+                          backgroundColor: expense.is_paid ? '#1F9D68' : 'transparent',
+                          borderColor: expense.is_paid ? '#1F9D68' : '#8F8273',
                         }}
                         transition={{ duration: 0.22 }}
                         className="flex h-5.5 w-5.5 items-center justify-center rounded-lg border-2"
@@ -491,15 +502,15 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                       </motion.span>
                     </button>
 
-                    {/* Title + Tag (tap to edit full details) */}
+                    {/* Title + Tag */}
                     <button
                       type="button"
                       onClick={() => setEditingExpense(expense)}
                       className="min-w-0 flex-1 cursor-pointer pr-1 text-left"
                     >
                       <div className="flex items-center gap-1">
-                        <span className="relative inline-block max-w-full truncate text-[14px] font-bold text-[#231F1B]">
-                          <span className={expense.is_paid ? 'text-[#7C7367]' : ''}>
+                        <span className="relative inline-block max-w-full truncate text-[14px] font-bold text-[#1F1B18] dark:text-[#F5F2EB]">
+                          <span className={expense.is_paid ? 'opacity-55' : ''}>
                             {expense.title}
                           </span>
                           <motion.span
@@ -507,11 +518,11 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                             initial={false}
                             animate={{ scaleX: expense.is_paid ? 1 : 0 }}
                             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                            className="pointer-events-none absolute inset-x-0 top-1/2 h-[2px] origin-left -translate-y-1/2 rounded-full bg-[#D4785A]/85"
+                            className="pointer-events-none absolute inset-x-0 top-1/2 h-[2px] origin-left -translate-y-1/2 rounded-full bg-[#E05A45]"
                           />
                         </span>
                         {expense.is_recurring && (
-                          <Repeat className="h-3 w-3 shrink-0 text-[#8273B8]" aria-label="Mensual" />
+                          <Repeat className="h-3 w-3 shrink-0 text-[#7B5CE0]" aria-label="Mensual" />
                         )}
                       </div>
                       <div className="mt-1 flex items-center gap-1.5">
@@ -522,7 +533,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                           {meta.shortLabel}
                         </span>
                         {expense.due_day && (
-                          <span className="text-[11px] font-bold text-[#6E655B] tabular-nums">
+                          <span className="text-[11px] font-bold text-[#524940] tabular-nums dark:text-[#BEB8CE]">
                             {expense.due_day}
                           </span>
                         )}
@@ -542,7 +553,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                       type="button"
                       onClick={() => void deleteExpense(expense.id)}
                       aria-label={`Eliminar ${expense.title}`}
-                      className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#8F877C] transition hover:bg-[#FBE3D8] hover:text-[#5C2818] active:scale-90"
+                      className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#7C7165] transition hover:bg-[#FBCFC3] hover:text-[#7A1F14] active:scale-90 dark:text-[#9A93B0] dark:hover:bg-[#432229] dark:hover:text-[#FF8AA0]"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -553,17 +564,21 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
           </AnimatePresence>
         </div>
 
-        {/* Compact footer totals */}
-        <div className="perforated-divider bg-gradient-to-r from-[#FBE3D8]/45 via-[#E5E0F6]/45 to-[#D7ECDF]/45 px-4 py-3 sm:px-5">
-          <div className="flex items-center justify-between text-xs font-bold text-[#585147] tabular-nums">
+        {/* Distinct Footer totals */}
+        <div className="perforated-divider bg-[#EDE3F8]/70 px-4 py-3 dark:bg-[#231F38] sm:px-5">
+          <div className="flex items-center justify-between text-xs font-bold text-[#351E78] tabular-nums dark:text-[#C8B9FA]">
             <span>Plan {formatEUR(totalBudget)}</span>
             <span>Real {formatEUR(totalActual)}</span>
           </div>
-          <div className="mt-1.5 flex items-center justify-between rounded-xl border border-white/75 bg-white/70 px-3 py-2 text-sm font-bold shadow-xs backdrop-blur-md">
-            <span className="text-[#231F1B]">Queda</span>
+          <div className="mt-1.5 flex items-center justify-between rounded-xl border-2 border-[#CBB9A1] bg-[#FFFDF9] px-3 py-2 text-sm font-bold dark:border-[#4B4470] dark:bg-[#191727]">
+            <span className="text-[#1F1B18] dark:text-[#F5F2EB]">Queda</span>
             <AnimatedEuro
               value={remaining}
-              className={remaining >= 0 ? 'text-[#184431]' : 'text-[#8C2240]'}
+              className={
+                remaining >= 0
+                  ? 'text-[#0A4D2F] dark:text-[#4AE0A4]'
+                  : 'text-[#8F1D32] dark:text-[#FF7A94]'
+              }
             />
           </div>
         </div>
@@ -576,7 +591,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#231F1B]/35 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#171622]/55 p-4 backdrop-blur-xs"
             onClick={() => setEditingPct(false)}
           >
             <motion.div
@@ -584,29 +599,29 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.94, opacity: 0, y: 12 }}
               onClick={(e) => e.stopPropagation()}
-              className="liquid-glass w-full max-w-sm rounded-3xl p-5"
+              className="paper-card w-full max-w-sm rounded-3xl p-5"
             >
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="font-display text-[22px] font-semibold text-[#231F1B]">
+                <h3 className="font-display text-[22px] font-semibold text-[#1F1B18] dark:text-[#F5F2EB]">
                   Regla 50/30/20
                 </h3>
                 <button
                   type="button"
                   onClick={() => setEditingPct(false)}
                   aria-label="Cerrar"
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full hover:bg-black/5"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1F1B18] hover:bg-black/5 dark:text-[#F5F2EB] dark:hover:bg-white/10"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
               <div className="space-y-3">
                 {[
-                  { label: 'Fijos', value: pctFixed, set: setPctFixed, color: '#D4785A' },
-                  { label: 'Ocio', value: pctLeisure, set: setPctLeisure, color: '#D69F38' },
-                  { label: 'Ahorro', value: pctSavings, set: setPctSavings, color: '#255343' },
+                  { label: 'Fijos', value: pctFixed, set: setPctFixed, color: '#E85D4A' },
+                  { label: 'Ocio', value: pctLeisure, set: setPctLeisure, color: '#F2A922' },
+                  { label: 'Ahorro', value: pctSavings, set: setPctSavings, color: '#1F9D68' },
                 ].map((row) => (
                   <label key={row.label} className="block">
-                    <div className="mb-1 flex justify-between text-xs font-bold text-[#585147]">
+                    <div className="mb-1 flex justify-between text-xs font-bold text-[#524940] dark:text-[#BEB8CE]">
                       <span>{row.label}</span>
                       <span className="tabular-nums">{row.value}%</span>
                     </div>
@@ -624,7 +639,9 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                 ))}
                 <p
                   className={`text-center text-xs font-bold tabular-nums ${
-                    Math.abs(pctSum - 100) < 0.01 ? 'text-[#184431]' : 'text-[#8C2240]'
+                    Math.abs(pctSum - 100) < 0.01
+                      ? 'text-[#0A4D2F] dark:text-[#4AE0A4]'
+                      : 'text-[#8F1D32] dark:text-[#FF7A94]'
                   }`}
                 >
                   Total: {pctSum}%
@@ -637,7 +654,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                       setPctLeisure(30);
                       setPctSavings(20);
                     }}
-                    className="min-h-[44px] flex-1 cursor-pointer rounded-2xl border border-[#DDD2BE] bg-white/70 text-xs font-bold text-[#585147]"
+                    className="min-h-[44px] flex-1 cursor-pointer rounded-2xl border-2 border-[#D4C4B0] bg-[#FAF5EC] text-xs font-bold text-[#3A322D] dark:border-[#4B4470] dark:bg-[#2A2642] dark:text-[#F5F2EB]"
                   >
                     50/30/20
                   </button>
@@ -645,7 +662,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                     type="button"
                     disabled={Math.abs(pctSum - 100) > 0.01}
                     onClick={() => void savePct()}
-                    className="min-h-[44px] flex-1 cursor-pointer rounded-2xl bg-[#255343] text-xs font-bold text-white shadow-xs disabled:opacity-45"
+                    className="min-h-[44px] flex-1 cursor-pointer rounded-2xl bg-[#1F9D68] text-xs font-bold text-white shadow-xs disabled:opacity-45"
                   >
                     Guardar
                   </button>
@@ -663,7 +680,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-end justify-center bg-[#231F1B]/35 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-[#171622]/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
             onClick={() => setShowIncomesModal(false)}
           >
             <motion.div
@@ -677,18 +694,18 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                 if (info.offset.y > 90 || info.velocity.y > 400) setShowIncomesModal(false);
               }}
               onClick={(e) => e.stopPropagation()}
-              className="liquid-glass w-full max-w-md rounded-t-[30px] p-5 sm:rounded-[30px]"
+              className="paper-card w-full max-w-md rounded-t-[30px] p-5 sm:rounded-[30px]"
             >
               <div aria-hidden="true" className="mx-auto mb-2 h-1.5 w-11 rounded-full bg-[#C9BFA9] sm:hidden" />
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="font-display text-[22px] font-semibold text-[#231F1B]">
+                <h3 className="font-display text-[22px] font-semibold text-[#1F1B18] dark:text-[#F5F2EB]">
                   Ingresos
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowIncomesModal(false)}
                   aria-label="Cerrar"
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full hover:bg-black/5"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1F1B18] hover:bg-black/5 dark:text-[#F5F2EB] dark:hover:bg-white/10"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -698,14 +715,14 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                 {currentIncomes.map((inc) => (
                   <div
                     key={inc.id}
-                    className="flex items-center gap-2 rounded-2xl border border-white/75 bg-white/55 p-2"
+                    className="flex items-center gap-2 rounded-2xl border-2 border-[#D4C4B0] bg-[#FAF5EC] p-2 dark:border-[#454066] dark:bg-[#1A1829]"
                   >
                     <input
                       type="text"
                       value={inc.label}
                       aria-label="Concepto"
                       onChange={(e) => void updateIncome({ ...inc, label: e.target.value })}
-                      className="min-w-0 flex-1 rounded-xl bg-transparent px-2 py-1.5 text-sm font-bold text-[#231F1B]"
+                      className="min-w-0 flex-1 rounded-xl bg-transparent px-2 py-1.5 text-sm font-bold text-[#1F1B18] dark:text-[#F5F2EB]"
                     />
                     <div className="debossed-input flex w-24 items-center rounded-xl px-2 py-1.5">
                       <input
@@ -718,15 +735,15 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                         onChange={(e) =>
                           void updateIncome({ ...inc, amount: Math.max(0, Number(e.target.value) || 0) })
                         }
-                        className="w-full bg-transparent text-right text-sm font-bold text-[#184431] tabular-nums focus:outline-none"
+                        className="w-full bg-transparent text-right text-sm font-bold text-[#0A4D2F] tabular-nums focus:outline-none dark:text-[#4AE0A4]"
                       />
-                      <span className="ml-0.5 text-xs font-bold text-[#585147]">€</span>
+                      <span className="ml-0.5 text-xs font-bold text-[#524940] dark:text-[#BEB8CE]">€</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => void deleteIncome(inc.id)}
                       aria-label={`Eliminar ${inc.label}`}
-                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-[#8F877C] hover:bg-[#FBE3D8] hover:text-[#5C2818]"
+                      className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-[#7C7165] hover:bg-[#FBCFC3] hover:text-[#7A1F14] dark:hover:bg-[#432229] dark:hover:text-[#FF8AA0]"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -741,7 +758,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                     placeholder="Concepto"
                     value={newIncomeLabel}
                     onChange={(e) => setNewIncomeLabel(e.target.value)}
-                    className="debossed-input min-w-0 flex-1 rounded-xl px-3 py-2.5 text-sm font-bold text-[#231F1B]"
+                    className="debossed-input min-w-0 flex-1 rounded-xl px-3 py-2.5 text-sm font-bold text-[#1F1B18] dark:text-[#F5F2EB]"
                   />
                   <input
                     type="number"
@@ -751,12 +768,12 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                     placeholder="€"
                     value={newIncomeAmount}
                     onChange={(e) => setNewIncomeAmount(e.target.value)}
-                    className="debossed-input w-24 rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#231F1B] tabular-nums"
+                    className="debossed-input w-24 rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1F1B18] tabular-nums dark:text-[#F5F2EB]"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="min-h-[44px] w-full cursor-pointer rounded-2xl bg-[#255343] text-sm font-bold text-white shadow-xs transition hover:brightness-105"
+                  className="min-h-[44px] w-full cursor-pointer rounded-2xl bg-[#1F9D68] text-sm font-bold text-white shadow-xs transition hover:brightness-105"
                 >
                   Sumar ingreso
                 </button>
@@ -773,7 +790,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-end justify-center bg-[#231F1B]/35 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-[#171622]/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
             onClick={() => setEditingExpense(null)}
           >
             <motion.form
@@ -788,37 +805,41 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
               }}
               onClick={(e) => e.stopPropagation()}
               onSubmit={(e) => void handleSaveExpenseEdit(e)}
-              className="liquid-glass w-full max-w-md space-y-3 rounded-t-[30px] p-5 sm:rounded-[30px]"
+              className="paper-card w-full max-w-md space-y-3 rounded-t-[30px] p-5 sm:rounded-[30px]"
             >
               <div aria-hidden="true" className="mx-auto mb-1 h-1.5 w-11 rounded-full bg-[#C9BFA9] sm:hidden" />
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-[22px] font-semibold text-[#231F1B]">
+                <h3 className="font-display text-[22px] font-semibold text-[#1F1B18] dark:text-[#F5F2EB]">
                   Editar gasto
                 </h3>
                 <button
                   type="button"
                   onClick={() => setEditingExpense(null)}
                   aria-label="Cerrar"
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full hover:bg-black/5"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1F1B18] hover:bg-black/5 dark:text-[#F5F2EB] dark:hover:bg-white/10"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <label className="block">
-                <span className="mb-1 block text-xs font-bold text-[#585147]">Concepto</span>
+                <span className="mb-1 block text-xs font-bold text-[#524940] dark:text-[#BEB8CE]">
+                  Concepto
+                </span>
                 <input
                   type="text"
                   required
                   value={editingExpense.title}
                   onChange={(e) => setEditingExpense({ ...editingExpense, title: e.target.value })}
-                  className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#231F1B]"
+                  className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1F1B18] dark:text-[#F5F2EB]"
                 />
               </label>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-bold text-[#585147]">Plan (€)</span>
+                  <span className="mb-1 block text-xs font-bold text-[#524940] dark:text-[#BEB8CE]">
+                    Plan (€)
+                  </span>
                   <input
                     type="number"
                     inputMode="decimal"
@@ -831,11 +852,13 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                         budget_amount: Math.max(0, Number(e.target.value) || 0),
                       })
                     }
-                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#231F1B] tabular-nums"
+                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1F1B18] tabular-nums dark:text-[#F5F2EB]"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-bold text-[#585147]">Real (€)</span>
+                  <span className="mb-1 block text-xs font-bold text-[#524940] dark:text-[#BEB8CE]">
+                    Real (€)
+                  </span>
                   <input
                     type="number"
                     inputMode="decimal"
@@ -848,20 +871,22 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                         actual_amount: Math.max(0, Number(e.target.value) || 0),
                       })
                     }
-                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#231F1B] tabular-nums"
+                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1F1B18] tabular-nums dark:text-[#F5F2EB]"
                   />
                 </label>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-bold text-[#585147]">Categoría</span>
+                  <span className="mb-1 block text-xs font-bold text-[#524940] dark:text-[#BEB8CE]">
+                    Categoría
+                  </span>
                   <select
                     value={editingExpense.category}
                     onChange={(e) =>
                       setEditingExpense({ ...editingExpense, category: e.target.value as ExpenseCategory })
                     }
-                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#231F1B]"
+                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1F1B18] dark:text-[#F5F2EB]"
                   >
                     {(Object.keys(CATEGORY_META) as ExpenseCategory[]).map((cat) => (
                       <option key={cat} value={cat}>
@@ -871,7 +896,9 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-bold text-[#585147]">Día</span>
+                  <span className="mb-1 block text-xs font-bold text-[#524940] dark:text-[#BEB8CE]">
+                    Día
+                  </span>
                   <input
                     type="number"
                     min="1"
@@ -883,17 +910,17 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                         due_day: e.target.value ? Math.min(31, Math.max(1, Number(e.target.value))) : null,
                       })
                     }
-                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#231F1B] tabular-nums"
+                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1F1B18] tabular-nums dark:text-[#F5F2EB]"
                   />
                 </label>
               </div>
 
-              <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#E5E0F6]/70 px-3 py-2.5 text-xs font-bold text-[#35295E]">
+              <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#9B85E8] bg-[#DDD3FA] px-3 py-2.5 text-xs font-bold text-[#281766] dark:bg-[#2C244A] dark:text-[#EFEAFF]">
                 <input
                   type="checkbox"
                   checked={editingExpense.is_recurring}
                   onChange={(e) => setEditingExpense({ ...editingExpense, is_recurring: e.target.checked })}
-                  className="h-4 w-4 accent-[#255343]"
+                  className="h-4 w-4 accent-[#1F9D68]"
                 />
                 Fijo mensual
               </label>
@@ -902,13 +929,13 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                 <button
                   type="button"
                   onClick={() => setEditingExpense(null)}
-                  className="min-h-[44px] flex-1 cursor-pointer rounded-2xl border border-[#DDD2BE] bg-white/70 text-sm font-bold text-[#585147]"
+                  className="min-h-[44px] flex-1 cursor-pointer rounded-2xl border-2 border-[#D4C4B0] bg-[#FAF5EC] text-sm font-bold text-[#3A322D] dark:border-[#4B4470] dark:bg-[#2A2642] dark:text-[#F5F2EB]"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[44px] flex-1 cursor-pointer rounded-2xl bg-[#255343] text-sm font-bold text-white shadow-xs"
+                  className="min-h-[44px] flex-1 cursor-pointer rounded-2xl bg-[#1F9D68] text-sm font-bold text-white shadow-xs"
                 >
                   Guardar
                 </button>

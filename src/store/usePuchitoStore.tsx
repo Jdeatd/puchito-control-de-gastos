@@ -15,6 +15,17 @@ import { generateId, getMonthKey } from '../lib/format';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 const STORAGE_KEY = 'puchito_state_v1';
+const THEME_KEY = 'puchito_theme_v1';
+
+function loadInitialTheme(): 'light' | 'dark' {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {
+    // ignore
+  }
+  return 'light';
+}
 
 function loadCachedState(defaultMonthKey: string): PuchitoDataState {
   try {
@@ -56,6 +67,8 @@ interface PuchitoContextValue {
   setCurrentMonthKey: (key: string) => void;
   user: User | null;
   authLoading: boolean;
+  theme: 'light' | 'dark';
+  toggleTheme: () => void;
   syncStatus: SyncStatus;
   lastSyncError: string | null;
   isSupabaseConfigured: boolean;
@@ -91,6 +104,7 @@ const PuchitoContext = createContext<PuchitoContextValue | null>(null);
 export function PuchitoProvider({ children }: { children: React.ReactNode }) {
   const initialMonth = useMemo(() => getMonthKey(new Date()), []);
   const [currentMonthKey, setCurrentMonthKeyState] = useState<string>(initialMonth);
+  const [theme, setTheme] = useState<'light' | 'dark'>(loadInitialTheme);
   const [state, setState] = useState<PuchitoDataState>(() => loadCachedState(initialMonth));
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
@@ -99,6 +113,22 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
 
   const stateRef = useRef(state);
   stateRef.current = state;
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  }, []);
+
+  useEffect(() => {
+    const isDark = theme === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // ignore
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', isDark ? '#171622' : '#F4EDE2');
+  }, [theme]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -862,6 +892,8 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
       setCurrentMonthKey,
       user,
       authLoading,
+      theme,
+      toggleTheme,
       syncStatus,
       lastSyncError,
       isSupabaseConfigured,
@@ -894,6 +926,8 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
       setCurrentMonthKey,
       user,
       authLoading,
+      theme,
+      toggleTheme,
       syncStatus,
       lastSyncError,
       currentBudget,
