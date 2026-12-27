@@ -26,7 +26,7 @@ const AuthModal = lazy(() =>
 
 function ViewFallback() {
   return (
-    <div className="paper-card flex h-44 items-center justify-center rounded-[28px] text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+    <div className="paper-card flex h-44 items-center justify-center rounded-[28px] text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
       Cargando...
     </div>
   );
@@ -69,11 +69,11 @@ function PuchitoShell() {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 -z-10 transition-colors duration-300"
         style={{
-          backgroundColor: isDark ? '#161618' : '#F6F5F0',
+          backgroundColor: isDark ? '#17151F' : '#F6F5F0',
           backgroundImage: isDark
             ? `
-              linear-gradient(180deg, ${ambient.primary}1A 0%, transparent 32%),
-              radial-gradient(ellipse 80% 40% at 80% 0%, ${ambient.secondary}14 0%, transparent 65%)
+              linear-gradient(180deg, #6E56B828 0%, transparent 36%),
+              radial-gradient(ellipse 80% 42% at 85% 4%, ${ambient.secondary}1C 0%, transparent 65%)
             `
             : `
               linear-gradient(180deg, ${ambient.primary}1C 0%, transparent 34%),

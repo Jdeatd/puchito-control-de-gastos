@@ -119,7 +119,7 @@ export function CorkboardView() {
               className={`min-h-[36px] cursor-pointer rounded-full border-2 px-3.5 text-xs font-bold transition active:scale-95 ${
                 filter === f.id
                   ? 'border-[#4CA37A] bg-[#D5EFE3] text-[#144D33] dark:border-[#46A378] dark:bg-[#1C2E26] dark:text-[#DCF5E8]'
-                  : 'border-[#DFDDD5] bg-[#F6F5F0] text-[#5C5C62] dark:border-[#33333A] dark:bg-[#202024] dark:text-[#A2A2AC]'
+                  : 'border-[#DFDDD5] bg-[#F6F5F0] text-[#5C5C62] dark:border-[#39334F] dark:bg-[#211E2D] dark:text-[#ABA4BF]'
               }`}
             >
               {f.label}
@@ -140,9 +140,9 @@ export function CorkboardView() {
       {/* Framed Corkboard */}
       <section className="corkboard-surface min-h-[420px] rounded-[28px] p-4 sm:p-6">
         {notes.length === 0 ? (
-          <div className="flex min-h-[320px] flex-col items-center justify-center rounded-2xl bg-[#FFFFFF]/92 p-6 text-center dark:bg-[#202024]/92">
+          <div className="flex min-h-[320px] flex-col items-center justify-center rounded-2xl bg-[#FFFFFF]/92 p-6 text-center dark:bg-[#211E2D]/92">
             <PokemonAvatar id={133} mode="artwork" size={76} />
-            <p className="font-display mt-2 text-2xl font-semibold text-[#1C1C1E] dark:text-[#F3F3F6]">
+            <p className="font-display mt-2 text-2xl font-semibold text-[#1C1C1E] dark:text-[#F3F1F8]">
               Corcho vacío
             </p>
           </div>
@@ -275,27 +275,27 @@ export function CorkboardView() {
               className="paper-card w-full max-w-md space-y-3 rounded-t-3xl p-5 sm:rounded-3xl"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-[22px] font-semibold text-[#1C1C1E] dark:text-[#F3F3F6]">
+                <h3 className="font-display text-[22px] font-semibold text-[#1C1C1E] dark:text-[#F3F1F8]">
                   {editingId ? 'Editar post-it' : 'Nuevo post-it'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
                   aria-label="Cerrar"
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1C1C1E] hover:bg-black/5 dark:text-[#F3F3F6] dark:hover:bg-white/10"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1C1C1E] hover:bg-black/5 dark:text-[#F3F1F8] dark:hover:bg-white/10"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#EFEDE7] p-1 dark:bg-[#141417]">
+              <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#EFEDE7] p-1 dark:bg-[#13111A]">
                 <button
                   type="button"
                   onClick={() => setKind('goal')}
                   className={`min-h-[38px] cursor-pointer rounded-xl text-xs font-bold transition ${
                     kind === 'goal'
-                      ? 'bg-white text-[#1C1C1E] shadow-xs dark:bg-[#2E2E35] dark:text-[#F3F3F6]'
-                      : 'text-[#5C5C62] dark:text-[#A2A2AC]'
+                      ? 'bg-white text-[#1C1C1E] shadow-xs dark:bg-[#312C45] dark:text-[#F3F1F8]'
+                      : 'text-[#5C5C62] dark:text-[#ABA4BF]'
                   }`}
                 >
                   Meta
@@ -305,8 +305,8 @@ export function CorkboardView() {
                   onClick={() => setKind('reminder')}
                   className={`min-h-[38px] cursor-pointer rounded-xl text-xs font-bold transition ${
                     kind === 'reminder'
-                      ? 'bg-white text-[#1C1C1E] shadow-xs dark:bg-[#2E2E35] dark:text-[#F3F3F6]'
-                      : 'text-[#5C5C62] dark:text-[#A2A2AC]'
+                      ? 'bg-white text-[#1C1C1E] shadow-xs dark:bg-[#312C45] dark:text-[#F3F1F8]'
+                      : 'text-[#5C5C62] dark:text-[#ABA4BF]'
                   }`}
                 >
                   Nota
@@ -314,7 +314,7 @@ export function CorkboardView() {
               </div>
 
               <label className="block">
-                <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+                <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
                   Título
                 </span>
                 <input
@@ -322,26 +322,26 @@ export function CorkboardView() {
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1C1C1E] dark:text-[#F3F3F6]"
+                  className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1C1C1E] dark:text-[#F3F1F8]"
                 />
               </label>
 
               <label className="block">
-                <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+                <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
                   Detalle
                 </span>
                 <input
                   type="text"
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold text-[#1C1C1E] dark:text-[#F3F3F6]"
+                  className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold text-[#1C1C1E] dark:text-[#F3F1F8]"
                 />
               </label>
 
               {kind === 'goal' && (
                 <div className="grid grid-cols-2 gap-2.5">
                   <label className="block">
-                    <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+                    <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
                       Actual (€)
                     </span>
                     <input
@@ -350,11 +350,11 @@ export function CorkboardView() {
                       step="0.01"
                       value={currentAmount}
                       onChange={(e) => setCurrentAmount(e.target.value)}
-                      className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F3F6]"
+                      className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F1F8]"
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+                    <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
                       Objetivo (€)
                     </span>
                     <input
@@ -363,14 +363,14 @@ export function CorkboardView() {
                       step="0.01"
                       value={targetAmount}
                       onChange={(e) => setTargetAmount(e.target.value)}
-                      className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F3F6]"
+                      className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F1F8]"
                     />
                   </label>
                 </div>
               )}
 
               <div>
-                <span className="mb-1.5 block text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+                <span className="mb-1.5 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
                   Color
                 </span>
                 <div className="flex gap-2">
@@ -390,7 +390,7 @@ export function CorkboardView() {
               </div>
 
               <div>
-                <span className="mb-1.5 block text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+                <span className="mb-1.5 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
                   Pokémon
                 </span>
                 <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
@@ -404,7 +404,7 @@ export function CorkboardView() {
                       className={`flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl border-2 transition active:scale-95 ${
                         pokemonId === p.id
                           ? isDark
-                            ? 'border-[#F3F3F6]'
+                            ? 'border-[#F3F1F8]'
                             : 'border-[#1C1C1E]'
                           : 'border-transparent opacity-80'
                       }`}

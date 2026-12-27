@@ -11,7 +11,7 @@ import {
   parseMonthKey,
   shiftMonthKey,
 } from '../lib/format';
-import { getSeasonForMonth } from '../lib/pokemon';
+import { getPokemonForMonth, getSeasonForMonth } from '../lib/pokemon';
 import { usePuchitoStore } from '../store/usePuchitoStore';
 import { PokemonAvatar } from './PokemonAvatar';
 
@@ -37,6 +37,7 @@ export function CalendarView({ onOpenQuickAdd }: CalendarViewProps) {
 
   const { year, month } = parseMonthKey(currentMonthKey);
   const season = getSeasonForMonth(month);
+  const monthPokemon = getPokemonForMonth(month, isDark);
   const daysInMonth = getDaysInMonth(currentMonthKey);
   const offset = getFirstWeekdayOffsetMon(currentMonthKey);
 
@@ -93,7 +94,7 @@ export function CalendarView({ onOpenQuickAdd }: CalendarViewProps) {
         <button
           type="button"
           onClick={goPrev}
-          className="liquid-pill flex min-h-[38px] cursor-pointer items-center gap-1 rounded-full px-3.5 text-xs font-bold text-[#1C1C1E] transition active:scale-95 dark:text-[#F3F3F6]"
+          className="liquid-pill flex min-h-[38px] cursor-pointer items-center gap-1 rounded-full px-3.5 text-xs font-bold text-[#1C1C1E] transition active:scale-95 dark:text-[#F3F1F8]"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           Anterior
@@ -122,7 +123,7 @@ export function CalendarView({ onOpenQuickAdd }: CalendarViewProps) {
 
         <div
           aria-hidden="true"
-          className="absolute inset-x-2 -bottom-2 top-6 rounded-[28px] border-2 border-[#DFDDD5] bg-[#EAE8E0] shadow-xs dark:border-[#33333A] dark:bg-[#19191D]"
+          className="absolute inset-x-2 -bottom-2 top-6 rounded-[28px] border-2 border-[#DFDDD5] bg-[#EAE8E0] shadow-xs dark:border-[#39334F] dark:bg-[#1B1826]"
         />
 
         <div className="relative min-h-[430px]">
@@ -165,7 +166,7 @@ export function CalendarView({ onOpenQuickAdd }: CalendarViewProps) {
                   aria-hidden="true"
                   className={`absolute inset-0 ${
                     isDark
-                      ? 'bg-gradient-to-t from-[#202024] via-[#202024]/35 to-transparent'
+                      ? 'bg-gradient-to-t from-[#211E2D] via-[#211E2D]/35 to-transparent'
                       : 'bg-gradient-to-t from-[#FFFFFF] via-[#FFFFFF]/25 to-transparent'
                   }`}
                 />
@@ -178,25 +179,34 @@ export function CalendarView({ onOpenQuickAdd }: CalendarViewProps) {
                     >
                       {season.label} · {year}
                     </span>
-                    <h2 className="font-display text-[30px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F3F6]">
+                    <h2 className="font-display text-[30px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F1F8]">
                       {MONTH_NAMES_ES[month - 1]}
                     </h2>
                   </div>
-                  <div className="rounded-full border-2 border-white bg-white/90 p-1 shadow-sm dark:border-[#3E3E47] dark:bg-[#202024]/95">
-                    <PokemonAvatar id={season.pokemonId} mode="artwork" size={50} />
+                  <div
+                    title={monthPokemon.name}
+                    className="rounded-full border-2 border-white bg-white/90 p-1 shadow-sm dark:border-[#484163] dark:bg-[#211E2D]/95"
+                  >
+                    <PokemonAvatar
+                      id={monthPokemon.id}
+                      alt={monthPokemon.name}
+                      mode="artwork"
+                      size={50}
+                      respectTheme={false}
+                    />
                   </div>
                 </div>
               </div>
 
               {/* Weekday row */}
-              <div className="grid grid-cols-7 border-b-2 border-[#DFDDD5] px-1.5 pb-2 pt-1 dark:border-[#33333A] sm:px-3">
+              <div className="grid grid-cols-7 border-b-2 border-[#DFDDD5] px-1.5 pb-2 pt-1 dark:border-[#39334F] sm:px-3">
                 {WEEKDAYS.map((day, idx) => (
                   <div
                     key={day}
                     className={`min-w-0 text-center text-[10.5px] font-bold uppercase tracking-wide sm:text-[11px] ${
                       idx >= 5
                         ? 'text-[#CC6652] dark:text-[#E28573]'
-                        : 'text-[#5C5C62] dark:text-[#A2A2AC]'
+                        : 'text-[#5C5C62] dark:text-[#ABA4BF]'
                     }`}
                   >
                     {day}
@@ -209,7 +219,7 @@ export function CalendarView({ onOpenQuickAdd }: CalendarViewProps) {
                 {Array.from({ length: offset }).map((_, i) => (
                   <div
                     key={`empty-${i}`}
-                    className="min-h-[54px] min-w-0 rounded-xl bg-[#EAE8E0]/45 dark:bg-[#19191D]/55"
+                    className="min-h-[54px] min-w-0 rounded-xl bg-[#EAE8E0]/45 dark:bg-[#1B1826]/55"
                   />
                 ))}
                 {Array.from({ length: daysInMonth }).map((_, i) => {
@@ -232,8 +242,8 @@ export function CalendarView({ onOpenQuickAdd }: CalendarViewProps) {
                         isToday
                           ? 'border-[#CC6652] bg-[#F8E0DA]/75 dark:border-[#CC6652] dark:bg-[#332120]'
                           : hasItems
-                            ? 'border-[#D8D5CC] bg-[#FFFFFF] dark:border-[#3E3E47] dark:bg-[#2A2A30]'
-                            : 'border-transparent bg-[#F2F1EC]/75 hover:border-[#DFDDD5] dark:bg-[#1B1B1F] dark:hover:border-[#33333A]'
+                            ? 'border-[#D8D5CC] bg-[#FFFFFF] dark:border-[#484163] dark:bg-[#2B273A]'
+                            : 'border-transparent bg-[#F2F1EC]/75 hover:border-[#DFDDD5] dark:bg-[#1B1826] dark:hover:border-[#39334F]'
                       }`}
                     >
                       <div className="flex w-full min-w-0 items-center justify-between px-0.5">
@@ -241,7 +251,7 @@ export function CalendarView({ onOpenQuickAdd }: CalendarViewProps) {
                           className={`text-[10.5px] font-bold leading-none tabular-nums sm:text-[11px] ${
                             isToday
                               ? 'rounded-full bg-[#CC6652] px-1.5 py-0.5 text-white'
-                              : 'text-[#1C1C1E] dark:text-[#F3F3F6]'
+                              : 'text-[#1C1C1E] dark:text-[#F3F1F8]'
                           }`}
                         >
                           {dayNum}
@@ -281,7 +291,7 @@ export function CalendarView({ onOpenQuickAdd }: CalendarViewProps) {
                 })}
               </div>
 
-              <div className="perforated-divider flex items-center justify-end bg-[#F2F1EC]/80 px-4 py-2 text-[11px] font-bold text-[#144D33] dark:bg-[#19191D]/80 dark:text-[#5DC293]">
+              <div className="perforated-divider flex items-center justify-end bg-[#F2F1EC]/80 px-4 py-2 text-[11px] font-bold text-[#144D33] dark:bg-[#1B1826]/80 dark:text-[#5DC293]">
                 <span className="inline-flex items-center gap-1">
                   <Check className="h-3 w-3" /> Pagado
                 </span>
@@ -311,10 +321,10 @@ export function CalendarView({ onOpenQuickAdd }: CalendarViewProps) {
             >
               <div className="mb-3 flex items-center justify-between">
                 <div>
-                  <h3 className="font-display text-[22px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F3F6]">
+                  <h3 className="font-display text-[22px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F1F8]">
                     {selectedDay} de {formatMonthTitle(currentMonthKey)}
                   </h3>
-                  <p className="mt-1 text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+                  <p className="mt-1 text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
                     {selectedDayExpenses.length} {selectedDayExpenses.length === 1 ? 'gasto' : 'gastos'} · {selectedDayIncomes.length} {selectedDayIncomes.length === 1 ? 'ingreso' : 'ingresos'}
                   </p>
                 </div>
@@ -322,7 +332,7 @@ export function CalendarView({ onOpenQuickAdd }: CalendarViewProps) {
                   type="button"
                   onClick={() => setSelectedDay(null)}
                   aria-label="Cerrar día"
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1C1C1E] hover:bg-black/5 dark:text-[#F3F3F6] dark:hover:bg-white/10"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1C1C1E] hover:bg-black/5 dark:text-[#F3F1F8] dark:hover:bg-white/10"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -349,7 +359,7 @@ export function CalendarView({ onOpenQuickAdd }: CalendarViewProps) {
                   return (
                     <div
                       key={exp.id}
-                      className="flex items-center gap-2.5 rounded-2xl border-2 border-[#DFDDD5] bg-[#F6F5F0] px-3 py-2.5 dark:border-[#33333A] dark:bg-[#19191D]"
+                      className="flex items-center gap-2.5 rounded-2xl border-2 border-[#DFDDD5] bg-[#F6F5F0] px-3 py-2.5 dark:border-[#39334F] dark:bg-[#1B1826]"
                     >
                       <button
                         type="button"
@@ -368,7 +378,7 @@ export function CalendarView({ onOpenQuickAdd }: CalendarViewProps) {
                           className={`block truncate text-sm font-bold ${
                             exp.is_paid
                               ? 'text-[#7A7A82] line-through dark:text-[#787882]'
-                              : 'text-[#1C1C1E] dark:text-[#F3F3F6]'
+                              : 'text-[#1C1C1E] dark:text-[#F3F1F8]'
                           }`}
                         >
                           {exp.title}
@@ -380,7 +390,7 @@ export function CalendarView({ onOpenQuickAdd }: CalendarViewProps) {
                           {meta.shortLabel}
                         </span>
                       </div>
-                      <span className="text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F3F6]">
+                      <span className="text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F1F8]">
                         {formatEUR(exp.actual_amount)}
                       </span>
                     </div>
@@ -389,8 +399,14 @@ export function CalendarView({ onOpenQuickAdd }: CalendarViewProps) {
 
                 {selectedDayExpenses.length === 0 && selectedDayIncomes.length === 0 && (
                   <div className="flex flex-col items-center gap-2 py-6 text-center">
-                    <PokemonAvatar id={season.pokemonId} mode="artwork" size={56} />
-                    <p className="text-sm font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+                    <PokemonAvatar
+                      id={monthPokemon.id}
+                      alt={monthPokemon.name}
+                      mode="artwork"
+                      size={56}
+                      respectTheme={false}
+                    />
+                    <p className="text-sm font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
                       Día libre
                     </p>
                   </div>

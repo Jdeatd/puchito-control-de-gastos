@@ -1,17 +1,30 @@
 import { useMemo, useRef, useState } from 'react';
 import {
+  Check,
   Cloud,
+  Copy,
   Download,
+  ExternalLink,
   FileSpreadsheet,
   FileText,
   Loader2,
   LogOut,
   RefreshCw,
   RotateCcw,
+  Settings2,
   Upload,
 } from 'lucide-react';
 import { formatEUR, formatMonthShort } from '../lib/format';
 import { exportBackupJSON, exportMonthToCSV, exportMonthToExcel } from '../lib/exportExcel';
+import {
+  PUCHITO_APPS_SCRIPT_CODE,
+  clearSheetsConfig,
+  loadSheetsConfig,
+  openGoogleSheet,
+  saveSheetsConfig,
+  syncToGoogleSheets,
+  type GoogleSheetsConfig,
+} from '../lib/googleSheets';
 import { DARK_POKEMON_COMPANIONS, POKEMON_COMPANIONS } from '../lib/pokemon';
 import { usePuchitoStore } from '../store/usePuchitoStore';
 import { CATEGORY_META, type ExpenseCategory, type PuchitoDataState } from '../types/finance';
@@ -46,6 +59,13 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [exporting, setExporting] = useState<'xlsx' | 'csv' | 'json' | null>(null);
   const [exportToast, setExportToast] = useState<{ ok: boolean; text: string } | null>(null);
+  const [sheetsConfig, setSheetsConfig] = useState<GoogleSheetsConfig>(() => loadSheetsConfig());
+  const [editingSheets, setEditingSheets] = useState(false);
+  const [draftWebAppUrl, setDraftWebAppUrl] = useState(() => loadSheetsConfig().webAppUrl);
+  const [draftSheetUrl, setDraftSheetUrl] = useState(() => loadSheetsConfig().sheetUrl);
+  const [sheetsSyncing, setSheetsSyncing] = useState(false);
+  const [sheetsStatus, setSheetsStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const [scriptCopied, setScriptCopied] = useState(false);
 
   const monthlySeries = useMemo(() => {
     const keys = Array.from(
@@ -105,6 +125,70 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
   const showToast = (ok: boolean, text: string) => {
     setExportToast({ ok, text });
     window.setTimeout(() => setExportToast(null), 3200);
+  };
+
+  const handleCopyScript = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(PUCHITO_APPS_SCRIPT_CODE);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = PUCHITO_APPS_SCRIPT_CODE;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      setScriptCopied(true);
+      setSheetsStatus({ ok: true, text: '¡Script copiado!' });
+      window.setTimeout(() => setScriptCopied(false), 2600);
+    } catch {
+      setSheetsStatus({ ok: false, text: 'No se pudo copiar automáticamente' });
+    }
+  };
+
+  const runSheetsSync = async (cfg: GoogleSheetsConfig) => {
+    setSheetsSyncing(true);
+    setSheetsStatus(null);
+    const res = await syncToGoogleSheets(cfg, {
+      monthKey: currentMonthKey,
+      budget: currentBudget,
+      incomes: currentIncomes,
+      expenses: currentExpenses,
+      corkNotes: state.corkNotes,
+    });
+    setSheetsSyncing(false);
+    setSheetsStatus({ ok: res.ok, text: res.message });
+    if (res.ok) {
+      const updated = loadSheetsConfig();
+      setSheetsConfig(updated);
+      setDraftWebAppUrl(updated.webAppUrl);
+      setDraftSheetUrl(updated.sheetUrl);
+      setEditingSheets(false);
+    }
+  };
+
+  const handleSaveAndSyncSheets = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const nextCfg: GoogleSheetsConfig = {
+      webAppUrl: draftWebAppUrl.trim(),
+      sheetUrl: draftSheetUrl.trim(),
+      lastSyncedAt: sheetsConfig.lastSyncedAt,
+    };
+    saveSheetsConfig(nextCfg);
+    setSheetsConfig(nextCfg);
+    await runSheetsSync(nextCfg);
+  };
+
+  const handleDisconnectSheets = () => {
+    const empty = clearSheetsConfig();
+    setSheetsConfig(empty);
+    setDraftWebAppUrl('');
+    setDraftSheetUrl('');
+    setEditingSheets(false);
+    setSheetsStatus({ ok: true, text: 'Google Sheets desconectado' });
   };
 
   const handleExportExcel = async () => {
@@ -173,7 +257,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
       {/* Multi-month pure-SVG evolution chart */}
       <section className="paper-card rounded-[28px] p-4 sm:p-5">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="font-display text-[24px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F3F6]">
+          <h2 className="font-display text-[24px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F1F8]">
             <span className="highlighter-mint px-1">Evolución</span>
           </h2>
           <PokemonAvatar id={393} mode="artwork" size={48} />
@@ -182,7 +266,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
         <div className="mb-2 flex min-h-[24px] flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold">
           {activeRow ? (
             <>
-              <span className="text-[#1C1C1E] dark:text-[#F3F3F6]">{activeRow.month}:</span>
+              <span className="text-[#1C1C1E] dark:text-[#F3F1F8]">{activeRow.month}:</span>
               <span className="text-[#4A7AB5] tabular-nums dark:text-[#7DA4D6]">
                 {formatEUR(activeRow.Ingresos)}
               </span>
@@ -195,13 +279,13 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
             </>
           ) : (
             <>
-              <span className="inline-flex items-center gap-1 text-[#5C5C62] dark:text-[#A2A2AC]">
+              <span className="inline-flex items-center gap-1 text-[#5C5C62] dark:text-[#ABA4BF]">
                 <span className="h-2.5 w-2.5 rounded-sm bg-[#4A7AB5]" /> Ingresos
               </span>
-              <span className="inline-flex items-center gap-1 text-[#5C5C62] dark:text-[#A2A2AC]">
+              <span className="inline-flex items-center gap-1 text-[#5C5C62] dark:text-[#ABA4BF]">
                 <span className="h-2.5 w-2.5 rounded-sm bg-[#CC6652]" /> Gastos
               </span>
-              <span className="inline-flex items-center gap-1 text-[#5C5C62] dark:text-[#A2A2AC]">
+              <span className="inline-flex items-center gap-1 text-[#5C5C62] dark:text-[#ABA4BF]">
                 <span className="h-2.5 w-2.5 rounded-sm bg-[#3E966D]" /> Ahorro
               </span>
             </>
@@ -227,8 +311,8 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
                   stroke={
                     isDark
                       ? t === 0
-                        ? '#44444E'
-                        : '#2C2C33'
+                        ? '#484163'
+                        : '#2F2B40'
                       : t === 0
                         ? '#CFCBC2'
                         : '#E6E4DD'
@@ -239,7 +323,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
                   x={padL - 5}
                   y={y + 3.5}
                   textAnchor="end"
-                  fill={isDark ? '#8E8E98' : '#5C5C62'}
+                  fill={isDark ? '#9890AE' : '#5C5C62'}
                   fontSize="9.5"
                   fontWeight="700"
                 >
@@ -301,7 +385,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
                   x={gx + groupW / 2}
                   y={svgH - 7}
                   textAnchor="middle"
-                  fill={isDark ? (isActive ? '#F3F3F6' : '#A2A2AC') : isActive ? '#1C1C1E' : '#5C5C62'}
+                  fill={isDark ? (isActive ? '#F3F1F8' : '#ABA4BF') : isActive ? '#1C1C1E' : '#5C5C62'}
                   fontSize="10"
                   fontWeight="700"
                 >
@@ -313,18 +397,18 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
         </svg>
 
         <div className="perforated-divider mt-3 space-y-2 pt-3">
-          <p className="text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+          <p className="text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
             Distribución de {formatMonthShort(currentMonthKey)}
           </p>
           {categoryTotals.map((row) => (
             <div key={row.key} className="space-y-0.5">
-              <div className="flex justify-between text-xs font-bold text-[#1C1C1E] dark:text-[#F3F3F6]">
+              <div className="flex justify-between text-xs font-bold text-[#1C1C1E] dark:text-[#F3F1F8]">
                 <span>{row.label}</span>
                 <span className="tabular-nums">
                   {formatEUR(row.value)} ({row.pct}%)
                 </span>
               </div>
-              <div className="h-2.5 overflow-hidden rounded-full bg-[#E6E4DD] dark:bg-[#2E2E35]">
+              <div className="h-2.5 overflow-hidden rounded-full bg-[#E6E4DD] dark:bg-[#312C45]">
                 <div
                   className="h-full rounded-full transition-all duration-200"
                   style={{ width: `${row.pct}%`, backgroundColor: row.color }}
@@ -335,9 +419,148 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
         </div>
       </section>
 
+      {/* Google Sheets / Drive Live Sync (Option 3 — Apps Script, 0 tokens) */}
+      <section className="paper-card rounded-[28px] p-4 sm:p-5">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h3 className="font-display text-[20px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F1F8]">
+              Google Sheets / Drive en vivo
+            </h3>
+            <p className="mt-1 text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
+              {sheetsConfig.webAppUrl
+                ? sheetsConfig.lastSyncedAt
+                  ? `Último envío: ${new Date(sheetsConfig.lastSyncedAt).toLocaleString('es-ES', {
+                      day: '2-digit',
+                      month: '2-digit',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}`
+                  : 'Conectado · sin enviar aún'
+                : 'Sin Google Cloud ni tokens que expiren'}
+            </p>
+          </div>
+          {sheetsConfig.webAppUrl && !editingSheets && (
+            <button
+              type="button"
+              onClick={() => {
+                setDraftWebAppUrl(sheetsConfig.webAppUrl);
+                setDraftSheetUrl(sheetsConfig.sheetUrl);
+                setEditingSheets(true);
+              }}
+              aria-label="Configurar Google Sheets"
+              className="liquid-pill flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#3A3A3E] dark:text-[#F3F1F8]"
+            >
+              <Settings2 className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        {sheetsStatus && (
+          <p
+            className={`mt-2.5 rounded-xl border px-3 py-2 text-xs font-bold ${
+              sheetsStatus.ok
+                ? 'border-[#4CA37A] bg-[#D5EFE3] text-[#144D33] dark:border-[#42A882] dark:bg-[#1A2F2A] dark:text-[#D8F7EB]'
+                : 'border-[#D97B66] bg-[#F8E0DA] text-[#6B2416] dark:border-[#CC6470] dark:bg-[#362027] dark:text-[#FDE4E8]'
+            }`}
+          >
+            {sheetsStatus.text}
+          </p>
+        )}
+
+        {sheetsConfig.webAppUrl && !editingSheets ? (
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              disabled={sheetsSyncing}
+              onClick={() => void runSheetsSync(sheetsConfig)}
+              className="flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#3E966D] px-4 text-sm font-bold text-white shadow-xs transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+            >
+              {sheetsSyncing ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              )}
+              Actualizar Google Sheets
+            </button>
+            <button
+              type="button"
+              disabled={!sheetsConfig.sheetUrl}
+              onClick={() => openGoogleSheet(sheetsConfig.sheetUrl)}
+              className="liquid-pill flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-[#1C1C1E] transition active:scale-[0.98] disabled:opacity-50 dark:text-[#F3F1F8]"
+            >
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              Abrir en Google Sheets
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={(e) => void handleSaveAndSyncSheets(e)} className="mt-3 space-y-2.5">
+            <ol className="space-y-1 rounded-2xl border border-[#DFDDD5] bg-[#F6F5F0] p-3 text-[11.5px] font-semibold leading-snug text-[#3A3A3E] dark:border-[#39334F] dark:bg-[#1B1826] dark:text-[#CFC9E0]">
+              <li>1. Abre una hoja en Google Sheets → <strong>Extensiones → Apps Script</strong>.</li>
+              <li>2. Toca <strong>Copiar script</strong>, pégalo y elige <strong>Implementar → App web → Cualquier persona</strong>.</li>
+              <li>3. Pega la URL terminada en <code>/exec</code> aquí abajo.</li>
+            </ol>
+
+            <button
+              type="button"
+              onClick={() => void handleCopyScript()}
+              className="liquid-pill flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold text-[#1C1C1E] transition active:scale-[0.98] dark:text-[#F3F1F8]"
+            >
+              {scriptCopied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-[#3E966D]" aria-hidden="true" />
+                  ¡Script copiado!
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  Copiar script
+                </>
+              )}
+            </button>
+
+            <input
+              type="url"
+              required
+              placeholder="URL de App Web (https://script.google.com/macros/s/...)"
+              value={draftWebAppUrl}
+              onChange={(e) => setDraftWebAppUrl(e.target.value)}
+              className="debossed-input w-full rounded-xl px-3 py-2.5 text-xs font-bold text-[#1C1C1E] placeholder:text-[#8E8E93] dark:text-[#F3F1F8] dark:placeholder:text-[#9890AE]"
+            />
+
+            <input
+              type="url"
+              placeholder="Enlace de tu hoja (opcional, se llena solo)"
+              value={draftSheetUrl}
+              onChange={(e) => setDraftSheetUrl(e.target.value)}
+              className="debossed-input w-full rounded-xl px-3 py-2.5 text-xs font-bold text-[#1C1C1E] placeholder:text-[#8E8E93] dark:text-[#F3F1F8] dark:placeholder:text-[#9890AE]"
+            />
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="submit"
+                disabled={sheetsSyncing}
+                className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-[#3E966D] px-4 text-xs font-bold text-white shadow-xs transition hover:brightness-105 disabled:opacity-60"
+              >
+                {sheetsSyncing && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+                Guardar y sincronizar
+              </button>
+              {sheetsConfig.webAppUrl && (
+                <button
+                  type="button"
+                  onClick={handleDisconnectSheets}
+                  className="flex min-h-[44px] cursor-pointer items-center justify-center rounded-2xl border-2 border-[#D97B66] bg-[#F8E0DA] px-3 text-xs font-bold text-[#6B2416] dark:border-[#CC6470] dark:bg-[#362027] dark:text-[#FDE4E8]"
+                >
+                  Desconectar
+                </button>
+              )}
+            </div>
+          </form>
+        )}
+      </section>
+
       {/* Export to Excel / Google Drive / Sheets */}
       <section className="paper-card rounded-[28px] p-4 sm:p-5">
-        <h3 className="font-display text-[20px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F3F6]">
+        <h3 className="font-display text-[20px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F1F8]">
           Exportar / Google Drive
         </h3>
 
@@ -372,7 +595,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
             type="button"
             disabled={exporting !== null}
             onClick={() => void handleExportCSV()}
-            className="liquid-pill flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-[#1C1C1E] transition active:scale-[0.98] disabled:opacity-60 dark:text-[#F3F3F6]"
+            className="liquid-pill flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-[#1C1C1E] transition active:scale-[0.98] disabled:opacity-60 dark:text-[#F3F1F8]"
           >
             {exporting === 'csv' ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -388,7 +611,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
             type="button"
             disabled={exporting !== null}
             onClick={() => void handleExportJSON()}
-            className="flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#DFDDD5] bg-[#F6F5F0] px-3 text-xs font-bold text-[#3A3A3E] dark:border-[#3E3E47] dark:bg-[#2A2A30] dark:text-[#F3F3F6]"
+            className="flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#DFDDD5] bg-[#F6F5F0] px-3 text-xs font-bold text-[#3A3A3E] dark:border-[#484163] dark:bg-[#2B273A] dark:text-[#F3F1F8]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Respaldo JSON
@@ -396,7 +619,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#DFDDD5] bg-[#F6F5F0] px-3 text-xs font-bold text-[#3A3A3E] dark:border-[#3E3E47] dark:bg-[#2A2A30] dark:text-[#F3F3F6]"
+            className="flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#DFDDD5] bg-[#F6F5F0] px-3 text-xs font-bold text-[#3A3A3E] dark:border-[#484163] dark:bg-[#2B273A] dark:text-[#F3F1F8]"
           >
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             Importar JSON
@@ -414,7 +637,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
       {/* Companion Pokémon Picker (swaps to Dark/Aura/Legendary Pokémon in Dark Mode!) */}
       <section className="paper-card rounded-[28px] p-4 sm:p-5">
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-[20px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F3F6]">
+          <h3 className="font-display text-[20px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F1F8]">
             {isDark ? 'Compañeros nocturnos' : 'Compañero'}
           </h3>
         </div>
@@ -430,13 +653,13 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
                 className={`flex min-w-[78px] shrink-0 cursor-pointer flex-col items-center rounded-2xl border-2 p-2 transition active:scale-95 ${
                   active
                     ? isDark
-                      ? 'border-[#F3F3F6] shadow-xs'
+                      ? 'border-[#F3F1F8] shadow-xs'
                       : 'border-[#1C1C1E] shadow-xs'
                     : 'border-transparent opacity-85'
                 }`}
               >
                 <PokemonAvatar id={p.id} mode="artwork" size={44} respectTheme={false} />
-                <span className="mt-1 text-[10.5px] font-bold text-[#1C1C1E] dark:text-[#F3F3F6]">
+                <span className="mt-1 text-[10.5px] font-bold text-[#1C1C1E] dark:text-[#F3F1F8]">
                   {p.name}
                 </span>
               </button>
@@ -449,10 +672,10 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
       <section className="paper-card rounded-[28px] p-4 sm:p-5">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="font-display text-[20px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F3F6]">
+            <h3 className="font-display text-[20px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F1F8]">
               Nube
             </h3>
-            <p className="mt-1 text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+            <p className="mt-1 text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
               {user ? user.email : 'Modo demo local'}
             </p>
           </div>
@@ -482,7 +705,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
               <button
                 type="button"
                 onClick={() => void signOut()}
-                className="flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-[#DFDDD5] bg-[#F6F5F0] px-4 text-xs font-bold text-[#3A3A3E] hover:bg-[#F6DDD7] hover:text-[#6B2416] dark:border-[#3E3E47] dark:bg-[#2A2A30] dark:text-[#F3F3F6]"
+                className="flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-[#DFDDD5] bg-[#F6F5F0] px-4 text-xs font-bold text-[#3A3A3E] hover:bg-[#F6DDD7] hover:text-[#6B2416] dark:border-[#484163] dark:bg-[#2B273A] dark:text-[#F3F1F8]"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 Salir
@@ -501,7 +724,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
               <button
                 type="button"
                 onClick={resetToDemo}
-                className="flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-[#DFDDD5] bg-[#F6F5F0] px-3 text-xs font-bold text-[#3A3A3E] dark:border-[#3E3E47] dark:bg-[#2A2A30] dark:text-[#F3F3F6]"
+                className="flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-[#DFDDD5] bg-[#F6F5F0] px-3 text-xs font-bold text-[#3A3A3E] dark:border-[#484163] dark:bg-[#2B273A] dark:text-[#F3F1F8]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 Reiniciar demo

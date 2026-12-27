@@ -38,7 +38,7 @@ export function PokemonAvatar({
         role="img"
         aria-label={label}
         style={{ width: size, height: size, backgroundColor: isDark ? info.darkTint : info.tint }}
-        className={`inline-flex shrink-0 items-center justify-center rounded-full border border-[#DFDDD5] text-xs font-bold text-[#1C1C1E] dark:border-[#3E3E47] dark:text-[#F3F3F6] ${className}`}
+        className={`inline-flex shrink-0 items-center justify-center rounded-full border border-[#DFDDD5] text-xs font-bold text-[#1C1C1E] dark:border-[#484163] dark:text-[#F3F1F8] ${className}`}
       >
         {info.name.slice(0, 2)}
       </span>

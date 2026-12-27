@@ -66,7 +66,7 @@ export function TopHeader({ onOpenAuth }: TopHeaderProps) {
   })();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#DFDDD5] bg-[#FFFFFF]/96 [transform:translateZ(0)] dark:border-[#32323A] dark:bg-[#1C1C20]/96">
+    <header className="liquid-chrome sticky top-0 z-30 border-b border-[#DFDDD5]/80 [transform:translateZ(0)] dark:border-[#39334F]/80">
       <div
         className="mx-auto flex max-w-3xl items-center justify-between gap-1.5 px-2.5 pb-1.5 sm:px-5"
         style={{ paddingTop: 'max(0.4rem, env(safe-area-inset-top, 0px))' }}
@@ -81,7 +81,7 @@ export function TopHeader({ onOpenAuth }: TopHeaderProps) {
           >
             <PokemonAvatar id={state.profile.favorite_pokemon_id || 25} mode="sprite" size={34} />
           </button>
-          <h1 className="font-display truncate text-[21px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F3F6]">
+          <h1 className="font-display truncate text-[21px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F1F8]">
             Puchito
           </h1>
         </div>
@@ -92,18 +92,18 @@ export function TopHeader({ onOpenAuth }: TopHeaderProps) {
             type="button"
             onClick={() => setCurrentMonthKey(shiftMonthKey(currentMonthKey, -1))}
             aria-label="Mes anterior"
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#3A3A3E] transition hover:bg-black/5 active:scale-95 dark:text-[#F3F3F6] dark:hover:bg-white/10"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#3A3A3E] transition hover:bg-black/5 active:scale-95 dark:text-[#F3F1F8] dark:hover:bg-white/10"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
-          <span className="min-w-[54px] px-0.5 text-center text-[11.5px] font-bold capitalize text-[#1C1C1E] tabular-nums dark:text-[#F3F3F6]">
+          <span className="min-w-[54px] px-0.5 text-center text-[11.5px] font-bold capitalize text-[#1C1C1E] tabular-nums dark:text-[#F3F1F8]">
             {formatMonthShort(currentMonthKey)}
           </span>
           <button
             type="button"
             onClick={() => setCurrentMonthKey(shiftMonthKey(currentMonthKey, 1))}
             aria-label="Mes siguiente"
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#3A3A3E] transition hover:bg-black/5 active:scale-95 dark:text-[#F3F3F6] dark:hover:bg-white/10"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#3A3A3E] transition hover:bg-black/5 active:scale-95 dark:text-[#F3F1F8] dark:hover:bg-white/10"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>

@@ -31,10 +31,10 @@ const LEFT_ITEMS: DockItem[] = [
     lightBg: '#E3E6F8',
     lightBorder: '#8A94D6',
     lightText: '#232B66',
-    darkBg: '#25283C',
-    darkBorder: '#6874C4',
-    darkText: '#E6E9FA',
-    dotColor: '#6874C4',
+    darkBg: '#2B2446',
+    darkBorder: '#7B6AC4',
+    darkText: '#EDE8FF',
+    dotColor: '#7B6AC4',
   },
   {
     id: 'calendar',
@@ -108,7 +108,7 @@ export function BottomDock({ activeTab, onSelectTab, onQuickAdd, quickAddOpen }:
               backgroundColor: isDark ? item.darkBg : item.lightBg,
               borderColor: isDark ? item.darkBorder : item.lightBorder,
             }}
-            className="absolute inset-x-0.5 inset-y-0.5 rounded-xl border-2 shadow-xs"
+            className="absolute inset-x-0.5 inset-y-0.5 rounded-xl border-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[inset_0_1px_0_rgba(235,224,255,0.22)]"
           />
         )}
         <motion.span
@@ -120,7 +120,7 @@ export function BottomDock({ activeTab, onSelectTab, onQuickAdd, quickAddOpen }:
                 ? item.darkText
                 : item.lightText
               : isDark
-                ? '#A2A2AC'
+                ? '#ABA4BF'
                 : '#5C5C62',
           }}
           className="relative z-10 flex flex-col items-center gap-0.5"
@@ -146,7 +146,7 @@ export function BottomDock({ activeTab, onSelectTab, onQuickAdd, quickAddOpen }:
       className="fixed inset-x-0 bottom-0 z-40 flex justify-center"
     >
       <div
-        className="flex w-full max-w-3xl items-center gap-1 rounded-t-[24px] border-x border-t border-[#DFDDD5] bg-[#FFFFFF]/96 px-2 pt-1.5 shadow-[0_-4px_18px_-10px_rgba(28,28,30,0.14)] [transform:translateZ(0)] dark:border-[#32323A] dark:bg-[#1C1C20]/96 dark:shadow-[0_-6px_20px_-10px_rgba(0,0,0,0.55)]"
+        className="liquid-chrome flex w-full max-w-3xl items-center gap-1 rounded-t-[24px] border-x border-t border-[#DFDDD5]/80 px-2 pt-1.5 [transform:translateZ(0)] dark:border-[#39334F]/80"
         style={{
           paddingBottom: 'max(0.35rem, env(safe-area-inset-bottom, 0px))',
         }}
@@ -166,7 +166,7 @@ export function BottomDock({ activeTab, onSelectTab, onQuickAdd, quickAddOpen }:
             whileHover={{ scale: 1.07, y: -1 }}
             whileTap={{ scale: 0.91 }}
             aria-label={quickAddOpen ? 'Cerrar' : 'Anotar'}
-            className="relative flex h-[52px] w-[52px] cursor-pointer items-center justify-center overflow-hidden rounded-full border-[3px] border-white shadow-[0_6px_16px_-4px_rgba(200,38,32,0.42),0_2px_8px_rgba(28,28,30,0.20)] dark:border-[#2C2C33]"
+            className="relative flex h-[52px] w-[52px] cursor-pointer items-center justify-center overflow-hidden rounded-full border-[3px] border-white shadow-[0_6px_16px_-4px_rgba(200,38,32,0.42),0_2px_8px_rgba(28,28,30,0.20)] dark:border-[#2F2B40]"
           >
             <span
               aria-hidden="true"

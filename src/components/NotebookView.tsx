@@ -87,12 +87,12 @@ function InlineEuroInput({ expense, onCommit }: InlineEuroInputProps) {
           className={`w-full bg-transparent text-right text-[14px] font-bold focus:outline-none tabular-nums ${
             overBudget
               ? 'text-[#8F1D32] dark:text-[#F07A8E]'
-              : 'text-[#1C1C1E] dark:text-[#F3F3F6]'
+              : 'text-[#1C1C1E] dark:text-[#F3F1F8]'
           }`}
         />
-        <span className="ml-0.5 text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">€</span>
+        <span className="ml-0.5 text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">€</span>
       </div>
-      <span className="mt-0.5 pr-1 text-[10px] font-bold text-[#5C5C62] tabular-nums dark:text-[#8E8E98]">
+      <span className="mt-0.5 pr-1 text-[10px] font-bold text-[#5C5C62] tabular-nums dark:text-[#9890AE]">
         plan {formatEUR(expense.budget_amount)}
       </span>
     </div>
@@ -260,7 +260,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
         {/* Header row */}
         <div className="mb-3 flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h2 className="font-display text-[26px] font-semibold leading-tight text-[#1C1C1E] dark:text-[#F3F3F6]">
+            <h2 className="font-display text-[26px] font-semibold leading-tight text-[#1C1C1E] dark:text-[#F3F1F8]">
               {formatMonthTitle(currentMonthKey)}
             </h2>
             <button
@@ -277,7 +277,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
             type="button"
             onClick={openPctEditor}
             aria-label="Regla 50/30/20"
-            className="liquid-pill flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[11px] font-bold text-[#1C1C1E] transition active:scale-95 tabular-nums dark:text-[#F3F3F6]"
+            className="liquid-pill flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[11px] font-bold text-[#1C1C1E] transition active:scale-95 tabular-nums dark:text-[#F3F1F8]"
           >
             <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
             {currentBudget.pct_fixed}/{currentBudget.pct_leisure}/{currentBudget.pct_savings}
@@ -291,7 +291,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
             <button
               type="button"
               onClick={() => setShowIncomesModal(true)}
-              className="flex w-full cursor-pointer items-center justify-between rounded-2xl border-2 border-[#8A94D6] bg-[#E3E6F8] px-3.5 py-2.5 text-left text-[#232B66] shadow-xs transition hover:brightness-97 active:scale-[0.99] dark:border-[#6874C4] dark:bg-[#222538] dark:text-[#E6E9FA]"
+              className="flex w-full cursor-pointer items-center justify-between rounded-2xl border-2 border-[#8A94D6] bg-[#E3E6F8] px-3.5 py-2.5 text-left text-[#232B66] shadow-xs transition hover:brightness-97 active:scale-[0.99] dark:border-[#7B6AC4] dark:bg-[#26213C] dark:text-[#EDE8FF]"
             >
               <div className="flex items-baseline gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wide opacity-85">
@@ -302,7 +302,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                   className="font-display text-[22px] font-semibold"
                 />
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#232B66] px-2.5 py-1 text-[11px] font-bold text-white dark:bg-[#6874C4] dark:text-[#141624]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#232B66] px-2.5 py-1 text-[11px] font-bold text-white dark:bg-[#7B6AC4] dark:text-[#151221]">
                 <Pencil className="h-3 w-3" aria-hidden="true" />
                 Editar
               </span>
@@ -313,11 +313,11 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
               <button
                 type="button"
                 onClick={() => onOpenQuickAdd()}
-                className="group flex cursor-pointer flex-col items-start rounded-2xl border-2 border-[#D97B66] bg-[#F8E0DA] px-3 py-2.5 text-left text-[#6B2416] shadow-xs transition hover:brightness-97 active:scale-[0.98] dark:border-[#CC6652] dark:bg-[#332120] dark:text-[#FAE3DF]"
+                className="group flex cursor-pointer flex-col items-start rounded-2xl border-2 border-[#D97B66] bg-[#F8E0DA] px-3 py-2.5 text-left text-[#6B2416] shadow-xs transition hover:brightness-97 active:scale-[0.98] dark:border-[#CC6470] dark:bg-[#362027] dark:text-[#FDE4E8]"
               >
                 <div className="flex w-full items-center justify-between gap-1">
                   <span className="text-[11px] font-bold">Gastado</span>
-                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#6B2416] px-1.5 py-0.5 text-[10px] font-bold text-white dark:bg-[#CC6652] dark:text-[#1F1412]">
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#6B2416] px-1.5 py-0.5 text-[10px] font-bold text-white dark:bg-[#CC6470] dark:text-[#1E1115]">
                     <Plus className="h-2.5 w-2.5" aria-hidden="true" />
                     Anotar
                   </span>
@@ -333,8 +333,8 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                 onClick={() => onOpenQuickAdd({ category: 'savings' })}
                 className={`flex cursor-pointer flex-col items-start rounded-2xl border-2 px-3 py-2.5 text-left shadow-xs transition hover:brightness-97 active:scale-[0.98] ${
                   remaining >= 0
-                    ? 'border-[#4CA37A] bg-[#D5EFE3] text-[#144D33] dark:border-[#46A378] dark:bg-[#1C2E26] dark:text-[#DCF5E8]'
-                    : 'border-[#D1546A] bg-[#F7D7DC] text-[#6E1627] dark:border-[#D1546A] dark:bg-[#381F24] dark:text-[#FCE3E7]'
+                    ? 'border-[#4CA37A] bg-[#D5EFE3] text-[#144D33] dark:border-[#42A882] dark:bg-[#1A2F2A] dark:text-[#D8F7EB]'
+                    : 'border-[#D1546A] bg-[#F7D7DC] text-[#6E1627] dark:border-[#D45774] dark:bg-[#3A1E28] dark:text-[#FCE3E8]'
                 }`}
               >
                 <div className="flex w-full items-center justify-between gap-1">
@@ -342,8 +342,8 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                   <span
                     className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold text-white ${
                       remaining >= 0
-                        ? 'bg-[#144D33] dark:bg-[#46A378] dark:text-[#0F241A]'
-                        : 'bg-[#6E1627] dark:bg-[#D1546A] dark:text-[#240D12]'
+                        ? 'bg-[#144D33] dark:bg-[#42A882] dark:text-[#0E211A]'
+                        : 'bg-[#6E1627] dark:bg-[#D45774] dark:text-[#240D15]'
                     }`}
                   >
                     <Plus className="h-2.5 w-2.5" aria-hidden="true" />
@@ -358,7 +358,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
             </div>
 
             {/* Distinct 50/30/20 bars */}
-            <div className="space-y-1.5 rounded-2xl border border-[#DFDDD5] bg-[#F6F5F0] p-2.5 dark:border-[#33333A] dark:bg-[#19191D]">
+            <div className="space-y-1.5 rounded-2xl border border-[#DFDDD5] bg-[#F6F5F0] p-2.5 dark:border-[#39334F] dark:bg-[#1B1826]">
               {(
                 [
                   {
@@ -390,7 +390,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                         {formatEUR(bar.actual)} / {formatEUR(bar.target)}
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#DFDDD5] dark:bg-[#2E2E35]">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#DFDDD5] dark:bg-[#312C45]">
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${pct}%` }}
@@ -425,8 +425,8 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
               onClick={() => setFilter(opt.id)}
               className={`relative min-h-[36px] shrink-0 cursor-pointer rounded-full border-2 px-3.5 text-xs font-bold transition active:scale-95 ${
                 active
-                  ? 'border-[#1C1C1E] bg-[#FFFFFF] text-[#1C1C1E] shadow-xs dark:border-[#6874C4] dark:bg-[#25283C] dark:text-[#F3F3F6]'
-                  : 'border-[#DFDDD5] bg-[#F6F5F0] text-[#5C5C62] dark:border-[#33333A] dark:bg-[#202024] dark:text-[#A2A2AC]'
+                  ? 'border-[#1C1C1E] bg-[#FFFFFF] text-[#1C1C1E] shadow-xs dark:border-[#6874C4] dark:bg-[#25283C] dark:text-[#F3F1F8]'
+                  : 'border-[#DFDDD5] bg-[#F6F5F0] text-[#5C5C62] dark:border-[#39334F] dark:bg-[#211E2D] dark:text-[#ABA4BF]'
               }`}
             >
               {opt.label}
@@ -437,12 +437,12 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
 
       {/* Expense Ledger with Direct Inline Real € Input */}
       <section className="paper-card overflow-hidden rounded-[28px]">
-        <div className="flex items-center justify-between border-b-2 border-dashed border-[#DFDDD5] px-4 py-3 dark:border-[#33333A] sm:px-5">
+        <div className="flex items-center justify-between border-b-2 border-dashed border-[#DFDDD5] px-4 py-3 dark:border-[#39334F] sm:px-5">
           <div className="flex items-baseline gap-2">
-            <h3 className="font-display text-[20px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F3F6]">
+            <h3 className="font-display text-[20px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F1F8]">
               Gastos
             </h3>
-            <span className="text-[11px] font-bold text-[#5C5C62] tabular-nums dark:text-[#A2A2AC]">
+            <span className="text-[11px] font-bold text-[#5C5C62] tabular-nums dark:text-[#ABA4BF]">
               {paidCount}/{currentExpenses.length}
             </span>
           </div>
@@ -461,7 +461,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
             {filteredExpenses.length === 0 ? (
               <div className="flex flex-col items-center gap-2 px-6 py-9 text-center">
                 <PokemonAvatar id={172} mode="artwork" size={58} />
-                <p className="text-sm font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+                <p className="text-sm font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
                   Sin gastos aquí
                 </p>
               </div>
@@ -477,7 +477,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                     transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                     className={`flex items-center gap-1.5 px-2.5 py-2.5 sm:px-4 ${
                       idx > 0 ? 'perforated-divider' : ''
-                    } ${expense.is_paid ? 'bg-[#F0EFE9]/70 dark:bg-[#19191D]/80' : ''}`}
+                    } ${expense.is_paid ? 'bg-[#F0EFE9]/70 dark:bg-[#1B1826]/80' : ''}`}
                   >
                     {/* Checkbox */}
                     <button
@@ -509,7 +509,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                       className="min-w-0 flex-1 cursor-pointer pr-1 text-left"
                     >
                       <div className="flex items-center gap-1">
-                        <span className="relative inline-block max-w-full truncate text-[14px] font-bold text-[#1C1C1E] dark:text-[#F3F3F6]">
+                        <span className="relative inline-block max-w-full truncate text-[14px] font-bold text-[#1C1C1E] dark:text-[#F3F1F8]">
                           <span className={expense.is_paid ? 'opacity-55' : ''}>
                             {expense.title}
                           </span>
@@ -533,7 +533,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                           {meta.shortLabel}
                         </span>
                         {expense.due_day && (
-                          <span className="text-[11px] font-bold text-[#5C5C62] tabular-nums dark:text-[#A2A2AC]">
+                          <span className="text-[11px] font-bold text-[#5C5C62] tabular-nums dark:text-[#ABA4BF]">
                             {expense.due_day}
                           </span>
                         )}
@@ -553,7 +553,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                       type="button"
                       onClick={() => void deleteExpense(expense.id)}
                       aria-label={`Eliminar ${expense.title}`}
-                      className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#7A7A82] transition hover:bg-[#F6DDD7] hover:text-[#6B2416] active:scale-90 dark:text-[#8E8E98] dark:hover:bg-[#332120] dark:hover:text-[#F07A8E]"
+                      className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl text-[#7A7A82] transition hover:bg-[#F6DDD7] hover:text-[#6B2416] active:scale-90 dark:text-[#9890AE] dark:hover:bg-[#332120] dark:hover:text-[#F07A8E]"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -565,13 +565,13 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
         </div>
 
         {/* Distinct Footer totals */}
-        <div className="perforated-divider bg-[#F2F1EC] px-4 py-3 dark:bg-[#19191D] sm:px-5">
-          <div className="flex items-center justify-between text-xs font-bold text-[#5C5C62] tabular-nums dark:text-[#A2A2AC]">
+        <div className="perforated-divider bg-[#F2F1EC] px-4 py-3 dark:bg-[#1B1826] sm:px-5">
+          <div className="flex items-center justify-between text-xs font-bold text-[#5C5C62] tabular-nums dark:text-[#ABA4BF]">
             <span>Plan {formatEUR(totalBudget)}</span>
             <span>Real {formatEUR(totalActual)}</span>
           </div>
-          <div className="mt-1.5 flex items-center justify-between rounded-xl border-2 border-[#DFDDD5] bg-[#FFFFFF] px-3 py-2 text-sm font-bold dark:border-[#33333A] dark:bg-[#202024]">
-            <span className="text-[#1C1C1E] dark:text-[#F3F3F6]">Queda</span>
+          <div className="mt-1.5 flex items-center justify-between rounded-xl border-2 border-[#DFDDD5] bg-[#FFFFFF] px-3 py-2 text-sm font-bold dark:border-[#39334F] dark:bg-[#211E2D]">
+            <span className="text-[#1C1C1E] dark:text-[#F3F1F8]">Queda</span>
             <AnimatedEuro
               value={remaining}
               className={
@@ -602,14 +602,14 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
               className="paper-card w-full max-w-sm rounded-3xl p-5"
             >
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="font-display text-[22px] font-semibold text-[#1C1C1E] dark:text-[#F3F3F6]">
+                <h3 className="font-display text-[22px] font-semibold text-[#1C1C1E] dark:text-[#F3F1F8]">
                   Regla 50/30/20
                 </h3>
                 <button
                   type="button"
                   onClick={() => setEditingPct(false)}
                   aria-label="Cerrar"
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1C1C1E] hover:bg-black/5 dark:text-[#F3F3F6] dark:hover:bg-white/10"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1C1C1E] hover:bg-black/5 dark:text-[#F3F1F8] dark:hover:bg-white/10"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -621,7 +621,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                   { label: 'Ahorro', value: pctSavings, set: setPctSavings, color: '#3E966D' },
                 ].map((row) => (
                   <label key={row.label} className="block">
-                    <div className="mb-1 flex justify-between text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+                    <div className="mb-1 flex justify-between text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
                       <span>{row.label}</span>
                       <span className="tabular-nums">{row.value}%</span>
                     </div>
@@ -654,7 +654,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                       setPctLeisure(30);
                       setPctSavings(20);
                     }}
-                    className="min-h-[44px] flex-1 cursor-pointer rounded-2xl border-2 border-[#DFDDD5] bg-[#F6F5F0] text-xs font-bold text-[#3A3A3E] dark:border-[#3E3E47] dark:bg-[#2A2A30] dark:text-[#F3F3F6]"
+                    className="min-h-[44px] flex-1 cursor-pointer rounded-2xl border-2 border-[#DFDDD5] bg-[#F6F5F0] text-xs font-bold text-[#3A3A3E] dark:border-[#484163] dark:bg-[#2B273A] dark:text-[#F3F1F8]"
                   >
                     50/30/20
                   </button>
@@ -698,14 +698,14 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
             >
               <div aria-hidden="true" className="mx-auto mb-2 h-1.5 w-11 rounded-full bg-[#C9C6BE] sm:hidden" />
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="font-display text-[22px] font-semibold text-[#1C1C1E] dark:text-[#F3F3F6]">
+                <h3 className="font-display text-[22px] font-semibold text-[#1C1C1E] dark:text-[#F3F1F8]">
                   Ingresos
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowIncomesModal(false)}
                   aria-label="Cerrar"
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1C1C1E] hover:bg-black/5 dark:text-[#F3F3F6] dark:hover:bg-white/10"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1C1C1E] hover:bg-black/5 dark:text-[#F3F1F8] dark:hover:bg-white/10"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -715,14 +715,14 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                 {currentIncomes.map((inc) => (
                   <div
                     key={inc.id}
-                    className="flex items-center gap-2 rounded-2xl border-2 border-[#DFDDD5] bg-[#F6F5F0] p-2 dark:border-[#33333A] dark:bg-[#19191D]"
+                    className="flex items-center gap-2 rounded-2xl border-2 border-[#DFDDD5] bg-[#F6F5F0] p-2 dark:border-[#39334F] dark:bg-[#1B1826]"
                   >
                     <input
                       type="text"
                       value={inc.label}
                       aria-label="Concepto"
                       onChange={(e) => void updateIncome({ ...inc, label: e.target.value })}
-                      className="min-w-0 flex-1 rounded-xl bg-transparent px-2 py-1.5 text-sm font-bold text-[#1C1C1E] dark:text-[#F3F3F6]"
+                      className="min-w-0 flex-1 rounded-xl bg-transparent px-2 py-1.5 text-sm font-bold text-[#1C1C1E] dark:text-[#F3F1F8]"
                     />
                     <div className="debossed-input flex w-24 items-center rounded-xl px-2 py-1.5">
                       <input
@@ -737,7 +737,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                         }
                         className="w-full bg-transparent text-right text-sm font-bold text-[#144D33] tabular-nums focus:outline-none dark:text-[#5DC293]"
                       />
-                      <span className="ml-0.5 text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">€</span>
+                      <span className="ml-0.5 text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">€</span>
                     </div>
                     <button
                       type="button"
@@ -758,7 +758,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                     placeholder="Concepto"
                     value={newIncomeLabel}
                     onChange={(e) => setNewIncomeLabel(e.target.value)}
-                    className="debossed-input min-w-0 flex-1 rounded-xl px-3 py-2.5 text-sm font-bold text-[#1C1C1E] dark:text-[#F3F3F6]"
+                    className="debossed-input min-w-0 flex-1 rounded-xl px-3 py-2.5 text-sm font-bold text-[#1C1C1E] dark:text-[#F3F1F8]"
                   />
                   <input
                     type="number"
@@ -768,7 +768,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                     placeholder="€"
                     value={newIncomeAmount}
                     onChange={(e) => setNewIncomeAmount(e.target.value)}
-                    className="debossed-input w-24 rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F3F6]"
+                    className="debossed-input w-24 rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F1F8]"
                   />
                 </div>
                 <button
@@ -809,21 +809,21 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
             >
               <div aria-hidden="true" className="mx-auto mb-1 h-1.5 w-11 rounded-full bg-[#C9C6BE] sm:hidden" />
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-[22px] font-semibold text-[#1C1C1E] dark:text-[#F3F3F6]">
+                <h3 className="font-display text-[22px] font-semibold text-[#1C1C1E] dark:text-[#F3F1F8]">
                   Editar gasto
                 </h3>
                 <button
                   type="button"
                   onClick={() => setEditingExpense(null)}
                   aria-label="Cerrar"
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1C1C1E] hover:bg-black/5 dark:text-[#F3F3F6] dark:hover:bg-white/10"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1C1C1E] hover:bg-black/5 dark:text-[#F3F1F8] dark:hover:bg-white/10"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <label className="block">
-                <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+                <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
                   Concepto
                 </span>
                 <input
@@ -831,13 +831,13 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                   required
                   value={editingExpense.title}
                   onChange={(e) => setEditingExpense({ ...editingExpense, title: e.target.value })}
-                  className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1C1C1E] dark:text-[#F3F3F6]"
+                  className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1C1C1E] dark:text-[#F3F1F8]"
                 />
               </label>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+                  <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
                     Plan (€)
                   </span>
                   <input
@@ -852,11 +852,11 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                         budget_amount: Math.max(0, Number(e.target.value) || 0),
                       })
                     }
-                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F3F6]"
+                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F1F8]"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+                  <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
                     Real (€)
                   </span>
                   <input
@@ -871,14 +871,14 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                         actual_amount: Math.max(0, Number(e.target.value) || 0),
                       })
                     }
-                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F3F6]"
+                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F1F8]"
                   />
                 </label>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+                  <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
                     Categoría
                   </span>
                   <select
@@ -886,7 +886,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                     onChange={(e) =>
                       setEditingExpense({ ...editingExpense, category: e.target.value as ExpenseCategory })
                     }
-                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1C1C1E] dark:text-[#F3F3F6]"
+                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1C1C1E] dark:text-[#F3F1F8]"
                   >
                     {(Object.keys(CATEGORY_META) as ExpenseCategory[]).map((cat) => (
                       <option key={cat} value={cat}>
@@ -896,7 +896,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
+                  <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
                     Día
                   </span>
                   <input
@@ -910,7 +910,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                         due_day: e.target.value ? Math.min(31, Math.max(1, Number(e.target.value))) : null,
                       })
                     }
-                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F3F6]"
+                    className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F1F8]"
                   />
                 </label>
               </div>
@@ -929,7 +929,7 @@ export function NotebookView({ onOpenQuickAdd }: NotebookViewProps) {
                 <button
                   type="button"
                   onClick={() => setEditingExpense(null)}
-                  className="min-h-[44px] flex-1 cursor-pointer rounded-2xl border-2 border-[#DFDDD5] bg-[#F6F5F0] text-sm font-bold text-[#3A3A3E] dark:border-[#3E3E47] dark:bg-[#2A2A30] dark:text-[#F3F3F6]"
+                  className="min-h-[44px] flex-1 cursor-pointer rounded-2xl border-2 border-[#DFDDD5] bg-[#F6F5F0] text-sm font-bold text-[#3A3A3E] dark:border-[#484163] dark:bg-[#2B273A] dark:text-[#F3F1F8]"
                 >
                   Cancelar
                 </button>

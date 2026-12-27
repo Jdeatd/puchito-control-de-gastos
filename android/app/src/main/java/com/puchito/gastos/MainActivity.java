@@ -1,6 +1,8 @@
 package com.puchito.gastos;
 
+import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -23,6 +25,21 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void setTheme(final boolean dark) {
             runOnUiThread(() -> applyThemeChrome(dark));
+        }
+
+        @JavascriptInterface
+        public void openExternalUrl(final String url) {
+            if (url == null || (!url.startsWith("https://") && !url.startsWith("http://"))) {
+                return;
+            }
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                } catch (Exception ignored) {
+                }
+            });
         }
     }
 
@@ -80,7 +97,7 @@ public class MainActivity extends BridgeActivity {
     @SuppressWarnings("deprecation")
     private void applyThemeChrome(boolean dark) {
         isDarkTheme = dark;
-        int bgColor = Color.parseColor(dark ? "#161618" : "#F6F5F0");
+        int bgColor = Color.parseColor(dark ? "#17151F" : "#F6F5F0");
 
         getWindow().getDecorView().setBackgroundColor(bgColor);
         getWindow().setNavigationBarColor(bgColor);

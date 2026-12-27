@@ -69,10 +69,53 @@ export function getPokemonSpriteUrl(id: number): string {
   return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
 }
 
+const EXTRA_MONTHLY_POKEMON: PokemonCompanion[] = [
+  { id: 4, name: 'Charmander', role: 'Verano cálido', tint: '#FAD8C3', darkTint: '#3A2322' },
+  { id: 6, name: 'Charizard', role: 'Fuego nocturno', tint: '#F5CBB5', darkTint: '#3D2220' },
+  { id: 7, name: 'Squirtle', role: 'Brisa fresca', tint: '#C9E1F5', darkTint: '#1F2B3F' },
+  { id: 54, name: 'Psyduck', role: 'Idea clara', tint: '#F7E7B8', darkTint: '#363022' },
+  { id: 150, name: 'Mewtwo', role: 'Mente maestra', tint: '#DFD6F2', darkTint: '#2E2544' },
+  { id: 151, name: 'Mew', role: 'Ilusión', tint: '#F4D4E4', darkTint: '#382234' },
+  { id: 318, name: 'Carvanha', role: 'Agosto especial', tint: '#CBDDF2', darkTint: '#242B42' },
+];
+
+export interface MonthlyPokemon {
+  lightId: number;
+  lightName: string;
+  darkId: number;
+  darkName: string;
+}
+
+export const MONTHLY_POKEMON: Record<number, MonthlyPokemon> = {
+  1: { lightId: 25, lightName: 'Pikachu', darkId: 448, darkName: 'Lucario' },
+  2: { lightId: 133, lightName: 'Eevee', darkId: 197, darkName: 'Umbreon' },
+  3: { lightId: 1, lightName: 'Bulbasaur', darkId: 384, darkName: 'Rayquaza' },
+  4: { lightId: 39, lightName: 'Jigglypuff', darkId: 94, darkName: 'Gengar' },
+  5: { lightId: 7, lightName: 'Squirtle', darkId: 658, darkName: 'Greninja' },
+  6: { lightId: 4, lightName: 'Charmander', darkId: 6, darkName: 'Charizard' },
+  7: { lightId: 143, lightName: 'Snorlax', darkId: 491, darkName: 'Darkrai' },
+  8: { lightId: 318, lightName: 'Carvanha', darkId: 318, darkName: 'Carvanha' },
+  9: { lightId: 54, lightName: 'Psyduck', darkId: 150, darkName: 'Mewtwo' },
+  10: { lightId: 94, lightName: 'Gengar', darkId: 778, darkName: 'Mimikyu' },
+  11: { lightId: 151, lightName: 'Mew', darkId: 571, darkName: 'Zoroark' },
+  12: { lightId: 175, lightName: 'Togepi', darkId: 359, darkName: 'Absol' },
+};
+
+export function getPokemonForMonth(
+  monthIndex1to12: number,
+  isDark: boolean
+): { id: number; name: string } {
+  const entry = MONTHLY_POKEMON[monthIndex1to12] ?? MONTHLY_POKEMON[1];
+  return isDark
+    ? { id: entry.darkId, name: entry.darkName }
+    : { id: entry.lightId, name: entry.lightName };
+}
+
 export function getPokemonById(id: number): PokemonCompanion {
   return (
     POKEMON_COMPANIONS.find((p) => p.id === id) ??
     DARK_POKEMON_COMPANIONS.find((p) => p.id === id) ??
+    EXTRA_MONTHLY_POKEMON.find((p) => p.id === id) ??
     POKEMON_COMPANIONS[0]
   );
 }
@@ -91,12 +134,13 @@ export interface SeasonMeta {
 }
 
 export function getSeasonForMonth(monthIndex1to12: number): SeasonMeta {
+  const pokemonId = (MONTHLY_POKEMON[monthIndex1to12] ?? MONTHLY_POKEMON[1]).lightId;
   if (monthIndex1to12 >= 3 && monthIndex1to12 <= 5) {
     return {
       key: 'spring',
       label: 'Primavera',
       image: springImg,
-      pokemonId: 1, // Bulbasaur / Rayquaza
+      pokemonId,
       badgeBg: 'rgba(246, 221, 215, 0.94)',
       badgeText: '#6B2416',
       glowPrimary: '#C97B8C',
@@ -108,7 +152,7 @@ export function getSeasonForMonth(monthIndex1to12: number): SeasonMeta {
       key: 'summer',
       label: 'Verano',
       image: summerImg,
-      pokemonId: 393, // Piplup / Greninja
+      pokemonId,
       badgeBg: 'rgba(220, 232, 245, 0.94)',
       badgeText: '#1D3E63',
       glowPrimary: '#5B88BD',
@@ -120,7 +164,7 @@ export function getSeasonForMonth(monthIndex1to12: number): SeasonMeta {
       key: 'autumn',
       label: 'Otoño',
       image: autumnImg,
-      pokemonId: 133, // Eevee / Umbreon
+      pokemonId,
       badgeBg: 'rgba(245, 232, 200, 0.94)',
       badgeText: '#5E400C',
       glowPrimary: '#CC6652',
@@ -131,7 +175,7 @@ export function getSeasonForMonth(monthIndex1to12: number): SeasonMeta {
     key: 'winter',
     label: 'Invierno',
     image: winterImg,
-    pokemonId: 25, // Pikachu / Lucario
+    pokemonId,
     badgeBg: 'rgba(227, 230, 248, 0.94)',
     badgeText: '#232B66',
     glowPrimary: '#6874C4',
