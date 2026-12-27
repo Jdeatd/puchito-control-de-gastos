@@ -97,7 +97,7 @@ export function QuickAddModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#171622]/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#000000]/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
           onClick={onClose}
         >
           <motion.form
@@ -115,30 +115,30 @@ export function QuickAddModal({
             onSubmit={(e) => void handleSubmit(e)}
             className="paper-card w-full max-w-md space-y-3 rounded-t-[32px] p-5 pb-7 sm:rounded-[32px] sm:pb-5"
           >
-            <div aria-hidden="true" className="mx-auto mb-1 h-1.5 w-11 rounded-full bg-[#C9BFA9] sm:hidden" />
+            <div aria-hidden="true" className="mx-auto mb-1 h-1.5 w-11 rounded-full bg-[#C9C6BE] sm:hidden" />
 
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-[24px] font-semibold leading-none text-[#1F1B18] dark:text-[#F5F2EB]">
+              <h3 className="font-display text-[24px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F3F6]">
                 Anotar
               </h3>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Cerrar"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1F1B18] hover:bg-black/5 dark:text-[#F5F2EB] dark:hover:bg-white/10"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1C1C1E] hover:bg-black/5 dark:text-[#F3F3F6] dark:hover:bg-white/10"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-1 rounded-2xl bg-[#EFE5D6] p-1 dark:bg-[#171524]">
+            <div className="grid grid-cols-2 gap-1 rounded-2xl bg-[#EFEDE7] p-1 dark:bg-[#141417]">
               <button
                 type="button"
                 onClick={() => setMode('expense')}
                 className={`min-h-[38px] cursor-pointer rounded-xl text-xs font-bold transition ${
                   mode === 'expense'
-                    ? 'bg-white text-[#1F1B18] shadow-xs dark:bg-[#352E56] dark:text-[#F5F2EB]'
-                    : 'text-[#524940] dark:text-[#BEB8CE]'
+                    ? 'bg-white text-[#1C1C1E] shadow-xs dark:bg-[#2E2E35] dark:text-[#F3F3F6]'
+                    : 'text-[#5C5C62] dark:text-[#A2A2AC]'
                 }`}
               >
                 Gasto
@@ -148,8 +148,8 @@ export function QuickAddModal({
                 onClick={() => setMode('income')}
                 className={`min-h-[38px] cursor-pointer rounded-xl text-xs font-bold transition ${
                   mode === 'income'
-                    ? 'bg-[#BBEAD2] text-[#0A472C] shadow-xs dark:bg-[#193A2F] dark:text-[#D8FBE9]'
-                    : 'text-[#524940] dark:text-[#BEB8CE]'
+                    ? 'bg-[#D5EFE3] text-[#144D33] shadow-xs dark:bg-[#1C2E26] dark:text-[#DCF5E8]'
+                    : 'text-[#5C5C62] dark:text-[#A2A2AC]'
                 }`}
               >
                 Ingreso
@@ -166,9 +166,9 @@ export function QuickAddModal({
                   placeholder="0,00"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="font-display w-full bg-transparent text-3xl font-semibold text-[#1F1B18] placeholder:text-[#9D9285] focus:outline-none tabular-nums dark:text-[#F5F2EB]"
+                  className="font-display w-full bg-transparent text-3xl font-semibold text-[#1C1C1E] placeholder:text-[#8E8E93] focus:outline-none tabular-nums dark:text-[#F3F3F6]"
                 />
-                <span className="font-display text-2xl font-semibold text-[#1F9D68] dark:text-[#4AE0A4]">
+                <span className="font-display text-2xl font-semibold text-[#3E966D] dark:text-[#5DC293]">
                   €
                 </span>
               </div>
@@ -178,7 +178,7 @@ export function QuickAddModal({
                     key={val}
                     type="button"
                     onClick={() => addChip(val)}
-                    className="liquid-pill min-h-[34px] flex-1 cursor-pointer rounded-xl text-xs font-bold text-[#1F1B18] transition active:scale-95 tabular-nums dark:text-[#F5F2EB]"
+                    className="liquid-pill min-h-[34px] flex-1 cursor-pointer rounded-xl text-xs font-bold text-[#1C1C1E] transition active:scale-95 tabular-nums dark:text-[#F3F3F6]"
                   >
                     +{val}€
                   </button>
@@ -191,7 +191,7 @@ export function QuickAddModal({
               placeholder={mode === 'expense' ? 'Concepto' : 'Fuente'}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1F1B18] dark:text-[#F5F2EB]"
+              className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1C1C1E] dark:text-[#F3F3F6]"
             />
 
             {mode === 'expense' && (
@@ -208,7 +208,7 @@ export function QuickAddModal({
                         style={{
                           backgroundColor: meta.bg,
                           color: meta.text,
-                          borderColor: active ? '#1F1B18' : meta.border,
+                          borderColor: active ? '#1C1C1E' : meta.border,
                         }}
                         className={`min-h-[38px] cursor-pointer rounded-xl border-2 text-xs font-bold transition active:scale-95 ${
                           active ? 'scale-[1.03] shadow-xs' : 'opacity-85'
@@ -229,7 +229,7 @@ export function QuickAddModal({
                     placeholder="Plan € (opc.)"
                     value={budgetAmount}
                     onChange={(e) => setBudgetAmount(e.target.value)}
-                    className="debossed-input w-full rounded-xl px-3 py-2 text-sm font-bold text-[#1F1B18] tabular-nums dark:text-[#F5F2EB]"
+                    className="debossed-input w-full rounded-xl px-3 py-2 text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F3F6]"
                   />
                   <input
                     type="number"
@@ -238,26 +238,26 @@ export function QuickAddModal({
                     aria-label="Día"
                     value={dueDay}
                     onChange={(e) => setDueDay(e.target.value)}
-                    className="debossed-input w-full rounded-xl px-3 py-2 text-sm font-bold text-[#1F1B18] tabular-nums dark:text-[#F5F2EB]"
+                    className="debossed-input w-full rounded-xl px-3 py-2 text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F3F6]"
                   />
                 </div>
 
                 <div className="flex gap-2">
-                  <label className="flex flex-1 cursor-pointer items-center gap-2 rounded-xl border-2 border-[#D4C4B0] bg-[#FAF5EC] px-3 py-2 text-xs font-bold text-[#1F1B18] dark:border-[#4B4470] dark:bg-[#232036] dark:text-[#F5F2EB]">
+                  <label className="flex flex-1 cursor-pointer items-center gap-2 rounded-xl border-2 border-[#DFDDD5] bg-[#F6F5F0] px-3 py-2 text-xs font-bold text-[#1C1C1E] dark:border-[#3E3E47] dark:bg-[#2A2A30] dark:text-[#F3F3F6]">
                     <input
                       type="checkbox"
                       checked={isPaid}
                       onChange={(e) => setIsPaid(e.target.checked)}
-                      className="h-4 w-4 accent-[#1F9D68]"
+                      className="h-4 w-4 accent-[#3E966D]"
                     />
                     Pagado
                   </label>
-                  <label className="flex flex-1 cursor-pointer items-center gap-2 rounded-xl border-2 border-[#9B85E8] bg-[#DDD3FA] px-3 py-2 text-xs font-bold text-[#281766] dark:bg-[#2C244A] dark:text-[#EFEAFF]">
+                  <label className="flex flex-1 cursor-pointer items-center gap-2 rounded-xl border-2 border-[#8A94D6] bg-[#E3E6F8] px-3 py-2 text-xs font-bold text-[#232B66] dark:border-[#6874C4] dark:bg-[#222538] dark:text-[#E6E9FA]">
                     <input
                       type="checkbox"
                       checked={isRecurring}
                       onChange={(e) => setIsRecurring(e.target.checked)}
-                      className="h-4 w-4 accent-[#1F9D68]"
+                      className="h-4 w-4 accent-[#3E966D]"
                     />
                     <Repeat className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     Mensual
@@ -267,14 +267,14 @@ export function QuickAddModal({
             )}
 
             {error && (
-              <p className="rounded-xl border border-[#E3755E] bg-[#FBCFC3] px-3 py-2 text-xs font-bold text-[#661910] dark:bg-[#432229] dark:text-[#FFE8E3]">
+              <p className="rounded-xl border border-[#D97B66] bg-[#F8E0DA] px-3 py-2 text-xs font-bold text-[#6B2416] dark:bg-[#332120] dark:text-[#FAE3DF]">
                 {error}
               </p>
             )}
 
             <button
               type="submit"
-              className="min-h-[48px] w-full cursor-pointer rounded-2xl bg-[#1F9D68] text-sm font-bold text-white shadow-xs transition hover:brightness-105 active:scale-[0.99]"
+              className="min-h-[48px] w-full cursor-pointer rounded-2xl bg-[#3E966D] text-sm font-bold text-white shadow-xs transition hover:brightness-105 active:scale-[0.99]"
             >
               Guardar
             </button>

@@ -26,7 +26,7 @@ const AuthModal = lazy(() =>
 
 function ViewFallback() {
   return (
-    <div className="paper-card flex h-44 items-center justify-center rounded-[28px] text-xs font-bold text-[#524940] dark:text-[#BEB8CE]">
+    <div className="paper-card flex h-44 items-center justify-center rounded-[28px] text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
       Cargando...
     </div>
   );
@@ -55,33 +55,29 @@ function PuchitoShell() {
       return { primary: season.glowPrimary, secondary: season.glowSecondary };
     }
     if (activeTab === 'corkboard') {
-      return { primary: '#1F9D68', secondary: '#E8A329' };
+      return { primary: '#3E966D', secondary: '#C9922A' };
     }
     if (activeTab === 'history') {
-      return { primary: '#3B6BE8', secondary: '#8A56E2' };
+      return { primary: '#4A7AB5', secondary: '#6874C4' };
     }
-    return isDark
-      ? { primary: '#7C5CFF', secondary: '#E85D4A' }
-      : { primary: '#E85D4A', secondary: '#7B5CE0' };
-  }, [activeTab, currentMonthKey, isDark]);
+    return { primary: '#6874C4', secondary: '#CC6652' };
+  }, [activeTab, currentMonthKey]);
 
   return (
-    <div className="relative min-h-dvh">
+    <div className="relative min-h-dvh overflow-x-clip">
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 -z-10 transition-colors duration-300"
         style={{
-          backgroundColor: isDark ? '#171622' : '#F4EDE2',
+          backgroundColor: isDark ? '#161618' : '#F6F5F0',
           backgroundImage: isDark
             ? `
-              radial-gradient(circle at 12% 8%, ${ambient.primary}38 0%, transparent 48%),
-              radial-gradient(circle at 88% 12%, ${ambient.secondary}30 0%, transparent 50%),
-              radial-gradient(ellipse 90% 38% at 50% 100%, ${ambient.primary}38 0%, transparent 75%)
+              linear-gradient(180deg, ${ambient.primary}1A 0%, transparent 32%),
+              radial-gradient(ellipse 80% 40% at 80% 0%, ${ambient.secondary}14 0%, transparent 65%)
             `
             : `
-              radial-gradient(circle at 12% 8%, ${ambient.primary}2E 0%, transparent 46%),
-              radial-gradient(circle at 88% 12%, ${ambient.secondary}2C 0%, transparent 48%),
-              radial-gradient(ellipse 90% 38% at 50% 100%, ${ambient.primary}32 0%, transparent 76%)
+              linear-gradient(180deg, ${ambient.primary}1C 0%, transparent 34%),
+              radial-gradient(ellipse 80% 40% at 80% 0%, ${ambient.secondary}18 0%, transparent 65%)
             `,
         }}
       />

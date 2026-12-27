@@ -43,9 +43,9 @@ export function SnorlaxChart({ byCategory, totalActual, spentPct }: SnorlaxChart
   const activeMeta = selected ? CATEGORY_META[selected] : null;
   const activeValue = selected ? byCategory[selected] : 0;
 
-  const outlineColor = isDark ? '#7C65E8' : '#1D3E48';
-  const faceFill = isDark ? '#2B2742' : '#FAF3E3';
-  const eyeColor = isDark ? '#E9E3FF' : '#1D3E48';
+  const outlineColor = isDark ? '#5A6F7D' : '#1D3E48';
+  const faceFill = isDark ? '#2C3038' : '#FAF3E3';
+  const eyeColor = isDark ? '#E8ECEF' : '#1D3E48';
 
   return (
     <div className="flex flex-col items-center">
@@ -54,8 +54,8 @@ export function SnorlaxChart({ byCategory, totalActual, spentPct }: SnorlaxChart
           viewBox="0 0 220 210"
           className={`h-full w-full ${
             isDark
-              ? 'drop-shadow-[0_0_16px_rgba(124,101,232,0.45)]'
-              : 'drop-shadow-[0_10px_18px_rgba(36,75,88,0.20)]'
+              ? 'drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]'
+              : 'drop-shadow-[0_8px_16px_rgba(28,28,30,0.14)]'
           }`}
           role="img"
           aria-label={`Gráfico Snorlax: ${spentPct}% del presupuesto usado`}
@@ -66,16 +66,16 @@ export function SnorlaxChart({ byCategory, totalActual, spentPct }: SnorlaxChart
               <stop offset="100%" stopColor="#234E5B" />
             </linearGradient>
             <linearGradient id="snorlaxBodyDark" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#342E57" />
-              <stop offset="100%" stopColor="#1B1830" />
+              <stop offset="0%" stopColor="#364652" />
+              <stop offset="100%" stopColor="#222C34" />
             </linearGradient>
             <radialGradient id="snorlaxBellyLight" cx="50%" cy="35%" r="65%">
               <stop offset="0%" stopColor="#FFFDF7" />
               <stop offset="100%" stopColor="#F0E2C6" />
             </radialGradient>
             <radialGradient id="snorlaxBellyDark" cx="50%" cy="35%" r="65%">
-              <stop offset="0%" stopColor="#2C2846" />
-              <stop offset="100%" stopColor="#1E1B31" />
+              <stop offset="0%" stopColor="#222328" />
+              <stop offset="100%" stopColor="#1B1C20" />
             </radialGradient>
           </defs>
 
@@ -125,8 +125,8 @@ export function SnorlaxChart({ byCategory, totalActual, spentPct }: SnorlaxChart
           {/* Feet */}
           <ellipse cx="64" cy="196" rx="22" ry="12" fill={faceFill} stroke={outlineColor} strokeWidth="2.2" />
           <ellipse cx="156" cy="196" rx="22" ry="12" fill={faceFill} stroke={outlineColor} strokeWidth="2.2" />
-          <circle cx="64" cy="197" r="6" fill={isDark ? '#6D5BD0' : '#C9A882'} opacity="0.48" />
-          <circle cx="156" cy="197" r="6" fill={isDark ? '#6D5BD0' : '#C9A882'} opacity="0.48" />
+          <circle cx="64" cy="197" r="6" fill={isDark ? '#5A6F7D' : '#C9A882'} opacity="0.48" />
+          <circle cx="156" cy="197" r="6" fill={isDark ? '#5A6F7D' : '#C9A882'} opacity="0.48" />
 
           {/* Head */}
           <ellipse
@@ -234,21 +234,21 @@ export function SnorlaxChart({ byCategory, totalActual, spentPct }: SnorlaxChart
           {activeMeta ? (
             <>
               <span
-                style={{ color: isDark ? '#EAE4FF' : activeMeta.text }}
+                style={{ color: isDark ? '#F3F3F6' : activeMeta.text }}
                 className="text-[10px] font-bold uppercase tracking-wide"
               >
                 {activeMeta.shortLabel}
               </span>
-              <span className="font-display text-[20px] font-semibold leading-tight text-[#1F1B18] tabular-nums dark:text-[#F5F2EB]">
+              <span className="font-display text-[20px] font-semibold leading-tight text-[#1C1C1E] tabular-nums dark:text-[#F3F3F6]">
                 {formatEUR(activeValue)}
               </span>
             </>
           ) : (
             <>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#524940] dark:text-[#BEB8CE]">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C5C62] dark:text-[#A2A2AC]">
                 Uso
               </span>
-              <span className="font-display text-[26px] font-semibold leading-none text-[#1F1B18] tabular-nums dark:text-[#F5F2EB]">
+              <span className="font-display text-[26px] font-semibold leading-none text-[#1C1C1E] tabular-nums dark:text-[#F3F3F6]">
                 {spentPct}%
               </span>
             </>
@@ -269,13 +269,13 @@ export function SnorlaxChart({ byCategory, totalActual, spentPct }: SnorlaxChart
               style={{
                 backgroundColor: active
                   ? isDark
-                    ? '#352E56'
+                    ? '#2E2E35'
                     : meta.bg
                   : isDark
-                    ? '#232036'
-                    : '#FFFDF9',
-                borderColor: active ? meta.accent : isDark ? '#4E4870' : '#D2C2AE',
-                color: isDark ? '#F5F2EB' : active ? meta.text : '#3A322D',
+                    ? '#202024'
+                    : '#FFFFFF',
+                borderColor: active ? meta.accent : isDark ? '#383842' : '#DFDDD5',
+                color: isDark ? '#F3F3F6' : active ? meta.text : '#3A3A3E',
               }}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 px-2.5 py-0.5 text-[10.5px] font-bold shadow-xs transition active:scale-95"
             >

@@ -173,7 +173,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
       {/* Multi-month pure-SVG evolution chart */}
       <section className="paper-card rounded-[28px] p-4 sm:p-5">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="font-display text-[24px] font-semibold leading-none text-[#1F1B18] dark:text-[#F5F2EB]">
+          <h2 className="font-display text-[24px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F3F6]">
             <span className="highlighter-mint px-1">Evolución</span>
           </h2>
           <PokemonAvatar id={393} mode="artwork" size={48} />
@@ -182,27 +182,27 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
         <div className="mb-2 flex min-h-[24px] flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold">
           {activeRow ? (
             <>
-              <span className="text-[#1F1B18] dark:text-[#F5F2EB]">{activeRow.month}:</span>
-              <span className="text-[#3B6BE8] tabular-nums dark:text-[#7DA4FF]">
+              <span className="text-[#1C1C1E] dark:text-[#F3F3F6]">{activeRow.month}:</span>
+              <span className="text-[#4A7AB5] tabular-nums dark:text-[#7DA4D6]">
                 {formatEUR(activeRow.Ingresos)}
               </span>
-              <span className="text-[#E05A45] tabular-nums dark:text-[#FF8A75]">
+              <span className="text-[#CC6652] tabular-nums dark:text-[#E28573]">
                 {formatEUR(activeRow.Gastos)}
               </span>
-              <span className="text-[#1F9D68] tabular-nums dark:text-[#4AE0A4]">
+              <span className="text-[#3E966D] tabular-nums dark:text-[#5DC293]">
                 {formatEUR(activeRow.Ahorro)}
               </span>
             </>
           ) : (
             <>
-              <span className="inline-flex items-center gap-1 text-[#524940] dark:text-[#BEB8CE]">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#3B6BE8]" /> Ingresos
+              <span className="inline-flex items-center gap-1 text-[#5C5C62] dark:text-[#A2A2AC]">
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#4A7AB5]" /> Ingresos
               </span>
-              <span className="inline-flex items-center gap-1 text-[#524940] dark:text-[#BEB8CE]">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#E85D4A]" /> Gastos
+              <span className="inline-flex items-center gap-1 text-[#5C5C62] dark:text-[#A2A2AC]">
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#CC6652]" /> Gastos
               </span>
-              <span className="inline-flex items-center gap-1 text-[#524940] dark:text-[#BEB8CE]">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#1F9D68]" /> Ahorro
+              <span className="inline-flex items-center gap-1 text-[#5C5C62] dark:text-[#A2A2AC]">
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#3E966D]" /> Ahorro
               </span>
             </>
           )}
@@ -227,11 +227,11 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
                   stroke={
                     isDark
                       ? t === 0
-                        ? '#524B78'
-                        : '#322E4D'
+                        ? '#44444E'
+                        : '#2C2C33'
                       : t === 0
-                        ? '#C9B9A6'
-                        : '#E6DACA'
+                        ? '#CFCBC2'
+                        : '#E6E4DD'
                   }
                   strokeDasharray={t === 0 ? undefined : '3 3'}
                 />
@@ -239,7 +239,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
                   x={padL - 5}
                   y={y + 3.5}
                   textAnchor="end"
-                  fill={isDark ? '#A9A2BC' : '#524940'}
+                  fill={isDark ? '#8E8E98' : '#5C5C62'}
                   fontSize="9.5"
                   fontWeight="700"
                 >
@@ -255,9 +255,9 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
             const startX = gx + (groupW - totalBarsW) / 2;
             const isActive = selectedIdx === idx;
             const bars = [
-              { val: row.Ingresos, color: '#3B6BE8' },
-              { val: row.Gastos, color: '#E85D4A' },
-              { val: row.Ahorro, color: '#1F9D68' },
+              { val: row.Ingresos, color: '#4A7AB5' },
+              { val: row.Gastos, color: '#CC6652' },
+              { val: row.Ahorro, color: '#3E966D' },
             ];
 
             return (
@@ -275,8 +275,8 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
                   fill={
                     isActive
                       ? isDark
-                        ? 'rgba(93,139,255,0.16)'
-                        : 'rgba(59,107,232,0.10)'
+                        ? 'rgba(91,136,189,0.16)'
+                        : 'rgba(74,122,181,0.10)'
                       : 'transparent'
                   }
                 />
@@ -301,7 +301,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
                   x={gx + groupW / 2}
                   y={svgH - 7}
                   textAnchor="middle"
-                  fill={isDark ? (isActive ? '#F5F2EB' : '#BEB8CE') : isActive ? '#1F1B18' : '#524940'}
+                  fill={isDark ? (isActive ? '#F3F3F6' : '#A2A2AC') : isActive ? '#1C1C1E' : '#5C5C62'}
                   fontSize="10"
                   fontWeight="700"
                 >
@@ -313,18 +313,18 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
         </svg>
 
         <div className="perforated-divider mt-3 space-y-2 pt-3">
-          <p className="text-xs font-bold text-[#524940] dark:text-[#BEB8CE]">
+          <p className="text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
             Distribución de {formatMonthShort(currentMonthKey)}
           </p>
           {categoryTotals.map((row) => (
             <div key={row.key} className="space-y-0.5">
-              <div className="flex justify-between text-xs font-bold text-[#1F1B18] dark:text-[#F5F2EB]">
+              <div className="flex justify-between text-xs font-bold text-[#1C1C1E] dark:text-[#F3F3F6]">
                 <span>{row.label}</span>
                 <span className="tabular-nums">
                   {formatEUR(row.value)} ({row.pct}%)
                 </span>
               </div>
-              <div className="h-2.5 overflow-hidden rounded-full bg-[#E5D9C8] dark:bg-[#322E4D]">
+              <div className="h-2.5 overflow-hidden rounded-full bg-[#E6E4DD] dark:bg-[#2E2E35]">
                 <div
                   className="h-full rounded-full transition-all duration-200"
                   style={{ width: `${row.pct}%`, backgroundColor: row.color }}
@@ -337,7 +337,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
 
       {/* Export to Excel / Google Drive / Sheets */}
       <section className="paper-card rounded-[28px] p-4 sm:p-5">
-        <h3 className="font-display text-[20px] font-semibold leading-none text-[#1F1B18] dark:text-[#F5F2EB]">
+        <h3 className="font-display text-[20px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F3F6]">
           Exportar / Google Drive
         </h3>
 
@@ -345,8 +345,8 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
           <p
             className={`mt-2.5 rounded-xl border px-3 py-2 text-xs font-bold ${
               exportToast.ok
-                ? 'border-[#36A271] bg-[#BBEAD2] text-[#0A472C] dark:bg-[#193A2F] dark:text-[#D8FBE9]'
-                : 'border-[#E3755E] bg-[#FBCFC3] text-[#661910] dark:bg-[#432229] dark:text-[#FFE8E3]'
+                ? 'border-[#4CA37A] bg-[#D5EFE3] text-[#144D33] dark:bg-[#1C2E26] dark:text-[#DCF5E8]'
+                : 'border-[#D97B66] bg-[#F8E0DA] text-[#6B2416] dark:bg-[#332120] dark:text-[#FAE3DF]'
             }`}
           >
             {exportToast.text}
@@ -358,7 +358,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
             type="button"
             disabled={exporting !== null}
             onClick={() => void handleExportExcel()}
-            className="flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#1F9D68] px-4 text-sm font-bold text-white shadow-xs transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+            className="flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#3E966D] px-4 text-sm font-bold text-white shadow-xs transition hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
           >
             {exporting === 'xlsx' ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -372,7 +372,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
             type="button"
             disabled={exporting !== null}
             onClick={() => void handleExportCSV()}
-            className="liquid-pill flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-[#1F1B18] transition active:scale-[0.98] disabled:opacity-60 dark:text-[#F5F2EB]"
+            className="liquid-pill flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-2xl px-4 text-sm font-bold text-[#1C1C1E] transition active:scale-[0.98] disabled:opacity-60 dark:text-[#F3F3F6]"
           >
             {exporting === 'csv' ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -388,7 +388,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
             type="button"
             disabled={exporting !== null}
             onClick={() => void handleExportJSON()}
-            className="flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#D4C4B0] bg-[#FAF5EC] px-3 text-xs font-bold text-[#3A322D] dark:border-[#4B4470] dark:bg-[#232036] dark:text-[#F5F2EB]"
+            className="flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#DFDDD5] bg-[#F6F5F0] px-3 text-xs font-bold text-[#3A3A3E] dark:border-[#3E3E47] dark:bg-[#2A2A30] dark:text-[#F3F3F6]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Respaldo JSON
@@ -396,7 +396,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#D4C4B0] bg-[#FAF5EC] px-3 text-xs font-bold text-[#3A322D] dark:border-[#4B4470] dark:bg-[#232036] dark:text-[#F5F2EB]"
+            className="flex min-h-[38px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-[#DFDDD5] bg-[#F6F5F0] px-3 text-xs font-bold text-[#3A3A3E] dark:border-[#3E3E47] dark:bg-[#2A2A30] dark:text-[#F3F3F6]"
           >
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             Importar JSON
@@ -414,8 +414,8 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
       {/* Companion Pokémon Picker (swaps to Dark/Aura/Legendary Pokémon in Dark Mode!) */}
       <section className="paper-card rounded-[28px] p-4 sm:p-5">
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-[20px] font-semibold leading-none text-[#1F1B18] dark:text-[#F5F2EB]">
-            {isDark ? 'Compañeros de Aura' : 'Compañero'}
+          <h3 className="font-display text-[20px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F3F6]">
+            {isDark ? 'Compañeros nocturnos' : 'Compañero'}
           </h3>
         </div>
         <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -430,13 +430,13 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
                 className={`flex min-w-[78px] shrink-0 cursor-pointer flex-col items-center rounded-2xl border-2 p-2 transition active:scale-95 ${
                   active
                     ? isDark
-                      ? 'border-[#9B85E8] shadow-xs'
-                      : 'border-[#1F1B18] shadow-xs'
+                      ? 'border-[#F3F3F6] shadow-xs'
+                      : 'border-[#1C1C1E] shadow-xs'
                     : 'border-transparent opacity-85'
                 }`}
               >
                 <PokemonAvatar id={p.id} mode="artwork" size={44} respectTheme={false} />
-                <span className="mt-1 text-[10.5px] font-bold text-[#1F1B18] dark:text-[#F5F2EB]">
+                <span className="mt-1 text-[10.5px] font-bold text-[#1C1C1E] dark:text-[#F3F3F6]">
                   {p.name}
                 </span>
               </button>
@@ -449,18 +449,18 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
       <section className="paper-card rounded-[28px] p-4 sm:p-5">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="font-display text-[20px] font-semibold leading-none text-[#1F1B18] dark:text-[#F5F2EB]">
+            <h3 className="font-display text-[20px] font-semibold leading-none text-[#1C1C1E] dark:text-[#F3F3F6]">
               Nube
             </h3>
-            <p className="mt-1 text-xs font-bold text-[#524940] dark:text-[#BEB8CE]">
+            <p className="mt-1 text-xs font-bold text-[#5C5C62] dark:text-[#A2A2AC]">
               {user ? user.email : 'Modo demo local'}
             </p>
           </div>
-          <Cloud className="h-5 w-5 shrink-0 text-[#7B5CE0]" aria-hidden="true" />
+          <Cloud className="h-5 w-5 shrink-0 text-[#6874C4]" aria-hidden="true" />
         </div>
 
         {lastSyncError && (
-          <p className="mt-2 rounded-xl border border-[#E3755E] bg-[#FBCFC3] px-3 py-2 text-xs font-bold text-[#661910] dark:bg-[#432229] dark:text-[#FFE8E3]">
+          <p className="mt-2 rounded-xl border border-[#D97B66] bg-[#F8E0DA] px-3 py-2 text-xs font-bold text-[#6B2416] dark:bg-[#332120] dark:text-[#FAE3DF]">
             {lastSyncError}
           </p>
         )}
@@ -471,7 +471,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
               <button
                 type="button"
                 onClick={() => void syncNow()}
-                className="flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-[#9B85E8] bg-[#DDD3FA] px-4 text-xs font-bold text-[#281766] transition active:scale-95 dark:bg-[#2C244A] dark:text-[#EFEAFF]"
+                className="flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-[#8A94D6] bg-[#E3E6F8] px-4 text-xs font-bold text-[#232B66] transition active:scale-95 dark:border-[#6874C4] dark:bg-[#222538] dark:text-[#E6E9FA]"
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`}
@@ -482,7 +482,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
               <button
                 type="button"
                 onClick={() => void signOut()}
-                className="flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-[#D4C4B0] bg-[#FAF5EC] px-4 text-xs font-bold text-[#3A322D] hover:bg-[#FBCFC3] hover:text-[#661910] dark:border-[#4B4470] dark:bg-[#232036] dark:text-[#F5F2EB]"
+                className="flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-[#DFDDD5] bg-[#F6F5F0] px-4 text-xs font-bold text-[#3A3A3E] hover:bg-[#F6DDD7] hover:text-[#6B2416] dark:border-[#3E3E47] dark:bg-[#2A2A30] dark:text-[#F3F3F6]"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 Salir
@@ -493,7 +493,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-[#7B5CE0] px-4 text-sm font-bold text-white shadow-xs transition hover:brightness-105 active:scale-[0.99]"
+                className="flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-[#6874C4] px-4 text-sm font-bold text-white shadow-xs transition hover:brightness-105 active:scale-[0.99]"
               >
                 <Cloud className="h-4 w-4" aria-hidden="true" />
                 Conectar cuenta
@@ -501,7 +501,7 @@ export function HistoryView({ onOpenAuth }: HistoryViewProps) {
               <button
                 type="button"
                 onClick={resetToDemo}
-                className="flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-[#D4C4B0] bg-[#FAF5EC] px-3 text-xs font-bold text-[#3A322D] dark:border-[#4B4470] dark:bg-[#232036] dark:text-[#F5F2EB]"
+                className="flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-[#DFDDD5] bg-[#F6F5F0] px-3 text-xs font-bold text-[#3A3A3E] dark:border-[#3E3E47] dark:bg-[#2A2A30] dark:text-[#F3F3F6]"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 Reiniciar demo

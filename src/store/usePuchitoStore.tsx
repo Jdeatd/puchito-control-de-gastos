@@ -127,7 +127,12 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
       // ignore
     }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', isDark ? '#171622' : '#F4EDE2');
+    if (meta) meta.setAttribute('content', isDark ? '#161618' : '#F6F5F0');
+    try {
+      (window as unknown as { PuchitoNative?: { setTheme: (d: boolean) => void } }).PuchitoNative?.setTheme(isDark);
+    } catch {
+      // ignore if native bridge unavailable
+    }
   }, [theme]);
 
   useEffect(() => {

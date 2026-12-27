@@ -6,63 +6,69 @@
   --font-sans: "PT Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "PT Mono", ui-monospace, monospace;
 
-  --color-paper: #F4EDE2;
-  --color-paper-deep: #E8DDCE;
-  --color-card: #FFFDF9;
-  --color-ink: #1F1B18;
-  --color-ink-muted: #524940;
-  --color-line: #D4C4B0;
-  --color-primary: #1F9D68;
-  --color-accent: #7B5CE0;
-  --color-coral: #E85D4A;
+  --color-paper: #F6F5F0;
+  --color-paper-deep: #EAE8E0;
+  --color-card: #FFFFFF;
+  --color-ink: #1C1C1E;
+  --color-ink-muted: #5C5C62;
+  --color-line: #DFDDD5;
+  --color-primary: #3E966D;
+  --color-accent: #6874C4;
+  --color-coral: #CC6652;
 }
 
 :root {
-  --bg-paper: #F4EDE2;
-  --bg-card: #FFFDF9;
-  --ink-primary: #1F1B18;
-  --ink-muted: #524940;
-  --line-warm: #D4C4B0;
-  --debossed-bg: #EDE2D2;
+  --bg-paper: #F6F5F0;
+  --bg-card: #FFFFFF;
+  --ink-primary: #1C1C1E;
+  --ink-muted: #5C5C62;
+  --line-warm: #DFDDD5;
+  --debossed-bg: #EFEDE7;
 
-  /* Vivid color-theory category tokens (WCAG AA) */
-  --cat-fixed-bg: #FBCFC3;
-  --cat-fixed-text: #7A1F14;
-  --cat-fixed-accent: #E05A45;
+  /* Calm editorial Apple / Notion Calendar tokens (WCAG AA) */
+  --cat-fixed-bg: #F6DDD7;
+  --cat-fixed-text: #6B2416;
+  --cat-fixed-accent: #CC6652;
 
-  --cat-leisure-bg: #FCE3A6;
-  --cat-leisure-text: #6B3F00;
-  --cat-leisure-accent: #E39914;
+  --cat-leisure-bg: #F5E8C8;
+  --cat-leisure-text: #5E400C;
+  --cat-leisure-accent: #C9922A;
 
-  --cat-savings-bg: #BBEAD2;
-  --cat-savings-text: #0A4D2F;
-  --cat-savings-accent: #1F9D68;
+  --cat-savings-bg: #D5EFE3;
+  --cat-savings-text: #144D33;
+  --cat-savings-accent: #3E966D;
 
-  --cat-debt-bg: #DDD3FA;
-  --cat-debt-text: #351E78;
-  --cat-debt-accent: #7354D9;
+  --cat-debt-bg: #E3E6F8;
+  --cat-debt-text: #232B66;
+  --cat-debt-accent: #6874C4;
 }
 
 html.dark {
-  --bg-paper: #171622;
-  --bg-card: #222031;
-  --ink-primary: #F5F2EB;
-  --ink-muted: #BEB8CE;
-  --line-warm: #3D3856;
-  --debossed-bg: #151320;
+  --bg-paper: #161618;
+  --bg-card: #202024;
+  --ink-primary: #F3F3F6;
+  --ink-muted: #A2A2AC;
+  --line-warm: #33333A;
+  --debossed-bg: #141417;
 }
 
-html,
+html {
+  background-color: var(--bg-paper);
+  height: auto;
+}
+
 body {
+  margin: 0;
+  min-height: 100%;
   background-color: var(--bg-paper);
   color: var(--ink-primary);
   font-family: "PT Sans", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-  min-height: 100dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior-y: contain;
 }
 
 .font-hand,
@@ -76,121 +82,111 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Crisp separated cards (distinct mid-tone borders so every section pops clearly) */
+/* Crisp separated editorial cards (distinct mid-tone borders, zero neon glow) */
 .paper-card,
 .liquid-glass {
-  background: linear-gradient(155deg, rgba(255, 253, 249, 0.96) 0%, rgba(252, 247, 240, 0.92) 100%);
-  border: 1.5px solid #D8C9B6;
+  background: #FFFFFF;
+  border: 1.5px solid #DFDDD5;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 8px 22px -10px rgba(35, 31, 27, 0.14),
-    0 2px 5px -2px rgba(35, 31, 27, 0.06);
+    0 1px 2px rgba(28, 28, 30, 0.04),
+    0 6px 18px -12px rgba(28, 28, 30, 0.14);
 }
 
 html.dark .paper-card,
 html.dark .liquid-glass {
-  background: linear-gradient(145deg, rgba(38, 35, 56, 0.95) 0%, rgba(28, 26, 43, 0.94) 100%);
-  border: 1.5px solid #48426A;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    0 12px 28px -12px rgba(0, 0, 0, 0.55);
+  background: #202024;
+  border: 1.5px solid #33333A;
+  box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.55);
 }
 
-/* Crisp pills */
+/* Matte pills */
 .liquid-pill {
-  background: linear-gradient(135deg, #FFFDF9 0%, #F2E9DC 100%);
-  border: 1.5px solid #D5C4AE;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 2px 8px -3px rgba(35, 31, 27, 0.12);
+  background: #FFFFFF;
+  border: 1.5px solid #D8D5CC;
+  box-shadow: 0 1px 2px rgba(28, 28, 30, 0.05);
 }
 
 html.dark .liquid-pill {
-  background: linear-gradient(135deg, #322E4D 0%, #27243D 100%);
-  border: 1.5px solid #524B78;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 3px 10px -4px rgba(0, 0, 0, 0.45);
+  background: #2A2A30;
+  border: 1.5px solid #3E3E47;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 /* Recessed debossed inline input slot */
 .debossed-input {
-  background: #EFE5D6;
-  border: 1.5px solid #CBB9A1;
-  box-shadow: inset 0 1.5px 3px rgba(35, 31, 27, 0.12);
+  background: #EFEDE7;
+  border: 1.5px solid #D2CFC5;
+  box-shadow: inset 0 1px 2px rgba(28, 28, 30, 0.08);
   transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
 }
 
 .debossed-input:focus-within {
-  border-color: #1F9D68;
-  background: #FFFDF9;
-  box-shadow:
-    inset 0 1px 2px rgba(31, 157, 104, 0.08),
-    0 0 0 3px rgba(31, 157, 104, 0.22);
+  border-color: #3E966D;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(62, 150, 109, 0.18);
 }
 
 html.dark .debossed-input {
-  background: #151320;
-  border: 1.5px solid #4E4870;
-  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.35);
+  background: #141417;
+  border: 1.5px solid #3C3C46;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 html.dark .debossed-input:focus-within {
-  border-color: #34BE86;
-  background: #1E1C2F;
-  box-shadow: 0 0 0 3px rgba(52, 190, 134, 0.25);
+  border-color: #46A378;
+  background: #19191D;
+  box-shadow: 0 0 0 3px rgba(70, 163, 120, 0.22);
 }
 
 .perforated-divider {
-  border-top: 1.5px dashed #D2C2AE;
+  border-top: 1.5px dashed #DFDDD5;
 }
 
 html.dark .perforated-divider {
-  border-top: 1.5px dashed #454066;
+  border-top: 1.5px dashed #33333A;
 }
 
 .spiral-ring {
   width: 14px;
   height: 28px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #A9A195 0%, #F5F1E9 38%, #C4BCB0 68%, #8F877C 100%);
+  background: linear-gradient(90deg, #A9A69E 0%, #F4F3EF 38%, #C6C3BC 68%, #8F8C84 100%);
   box-shadow:
-    0 2px 5px rgba(35, 31, 27, 0.24),
+    0 2px 5px rgba(28, 28, 30, 0.22),
     inset 0 1px 1px rgba(255, 255, 255, 0.85);
 }
 
 .corkboard-surface {
   background-color: #C99768;
   background-image:
-    radial-gradient(rgba(116, 72, 36, 0.20) 1.5px, transparent 1.5px),
-    radial-gradient(rgba(238, 204, 162, 0.24) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(116, 72, 36, 0.18) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(238, 204, 162, 0.22) 1.5px, transparent 1.5px),
     linear-gradient(135deg, #D3A273 0%, #C28C5C 50%, #CC9A6B 100%);
   background-size: 16px 16px, 23px 23px, 100% 100%;
   background-position: 0 0, 7px 9px, 0 0;
   border: 9px solid rgba(142, 99, 66, 0.92);
   box-shadow:
-    inset 0 3px 10px rgba(68, 40, 18, 0.28),
-    inset 0 0 0 1.5px rgba(255, 232, 205, 0.35),
-    0 12px 26px -12px rgba(68, 42, 20, 0.24);
+    inset 0 3px 10px rgba(68, 40, 18, 0.24),
+    0 10px 22px -14px rgba(68, 42, 20, 0.24);
 }
 
 html.dark .corkboard-surface {
-  background-color: #3A2C2A;
+  background-color: #2B2421;
   background-image:
-    radial-gradient(rgba(18, 12, 16, 0.35) 1.5px, transparent 1.5px),
-    radial-gradient(rgba(145, 110, 92, 0.20) 1.5px, transparent 1.5px),
-    linear-gradient(135deg, #433330 0%, #312525 50%, #3B2D2B 100%);
-  border: 9px solid #261C1B;
+    radial-gradient(rgba(0, 0, 0, 0.28) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(130, 108, 92, 0.16) 1.5px, transparent 1.5px),
+    linear-gradient(135deg, #322A27 0%, #26201E 50%, #2E2724 100%);
+  border: 9px solid #1C1817;
   box-shadow:
-    inset 0 3px 12px rgba(0, 0, 0, 0.55),
-    0 12px 28px -12px rgba(0, 0, 0, 0.65);
+    inset 0 3px 12px rgba(0, 0, 0, 0.5),
+    0 10px 24px -14px rgba(0, 0, 0, 0.65);
 }
 
 .postit-card {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 4px 8px rgba(35, 31, 27, 0.14),
-    0 10px 18px -8px rgba(35, 31, 27, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 3px 6px rgba(28, 28, 30, 0.10),
+    0 8px 16px -8px rgba(28, 28, 30, 0.16);
 }
 
 .pushpin {
@@ -198,14 +194,14 @@ html.dark .corkboard-surface {
   height: 17px;
   border-radius: 9999px;
   box-shadow:
-    0 3px 5px rgba(42, 28, 16, 0.35),
-    inset 0 2px 3px rgba(255, 255, 255, 0.55),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.18);
+    0 3px 5px rgba(28, 28, 30, 0.30),
+    inset 0 2px 3px rgba(255, 255, 255, 0.5),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.16);
 }
 
-/* Aura glow for Dark/Legendary Pokémon in dark mode */
+/* Subtle neutral shadow for dark-mode companions (no neon glow) */
 .aura-glow {
-  filter: drop-shadow(0 0 7px rgba(155, 114, 245, 0.72));
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
 }
 
 .pb-dock-safe {
@@ -230,7 +226,7 @@ input[type="number"] {
 }
 
 :focus-visible {
-  outline: 2px solid #1F9D68;
+  outline: 2px solid #3E966D;
   outline-offset: 2px;
 }
 
@@ -251,9 +247,9 @@ input[type="number"] {
 }
 
 .highlighter-mint {
-  background: linear-gradient(180deg, transparent 62%, rgba(187, 234, 210, 0.9) 62%);
+  background: linear-gradient(180deg, transparent 64%, rgba(213, 239, 227, 0.95) 64%);
 }
 
 html.dark .highlighter-mint {
-  background: linear-gradient(180deg, transparent 62%, rgba(34, 197, 139, 0.34) 62%);
+  background: linear-gradient(180deg, transparent 64%, rgba(70, 163, 120, 0.28) 64%);
 }

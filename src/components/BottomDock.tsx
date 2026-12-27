@@ -28,25 +28,25 @@ const LEFT_ITEMS: DockItem[] = [
     id: 'notebook',
     label: 'Libreta',
     icon: BookOpen,
-    lightBg: '#DDD3FA',
-    lightBorder: '#9B85E8',
-    lightText: '#281766',
-    darkBg: '#2F2552',
-    darkBorder: '#8E76E8',
-    darkText: '#EFEAFF',
-    dotColor: '#8E76E8',
+    lightBg: '#E3E6F8',
+    lightBorder: '#8A94D6',
+    lightText: '#232B66',
+    darkBg: '#25283C',
+    darkBorder: '#6874C4',
+    darkText: '#E6E9FA',
+    dotColor: '#6874C4',
   },
   {
     id: 'calendar',
     label: 'Calendario',
     icon: CalendarDays,
-    lightBg: '#FBCFC3',
-    lightBorder: '#E3755E',
-    lightText: '#661910',
-    darkBg: '#472433',
-    darkBorder: '#E86D88',
-    darkText: '#FFE6EC',
-    dotColor: '#E86D88',
+    lightBg: '#F6DDD7',
+    lightBorder: '#D97B66',
+    lightText: '#6B2416',
+    darkBg: '#362321',
+    darkBorder: '#CC6652',
+    darkText: '#FAE3DF',
+    dotColor: '#CC6652',
   },
 ];
 
@@ -55,25 +55,25 @@ const RIGHT_ITEMS: DockItem[] = [
     id: 'corkboard',
     label: 'Corcho',
     icon: Pin,
-    lightBg: '#BBEAD2',
-    lightBorder: '#36A271',
-    lightText: '#0A472C',
-    darkBg: '#193C31',
-    darkBorder: '#34BE86',
-    darkText: '#D8FBE9',
-    dotColor: '#34BE86',
+    lightBg: '#D5EFE3',
+    lightBorder: '#4CA37A',
+    lightText: '#144D33',
+    darkBg: '#1D2F27',
+    darkBorder: '#46A378',
+    darkText: '#DCF5E8',
+    dotColor: '#46A378',
   },
   {
     id: 'history',
     label: 'Historial',
     icon: BarChart3,
-    lightBg: '#C8DCFF',
-    lightBorder: '#5080E8',
-    lightText: '#14337A',
-    darkBg: '#1F2F54',
-    darkBorder: '#5D8BFF',
-    darkText: '#E2ECFF',
-    dotColor: '#5D8BFF',
+    lightBg: '#DCE8F5',
+    lightBorder: '#6B96C8',
+    lightText: '#1D3E63',
+    darkBg: '#1F2A38',
+    darkBorder: '#5B88BD',
+    darkText: '#DFECFA',
+    dotColor: '#5B88BD',
   },
 ];
 
@@ -120,8 +120,8 @@ export function BottomDock({ activeTab, onSelectTab, onQuickAdd, quickAddOpen }:
                 ? item.darkText
                 : item.lightText
               : isDark
-                ? '#BEB8CE'
-                : '#4A4139',
+                ? '#A2A2AC'
+                : '#5C5C62',
           }}
           className="relative z-10 flex flex-col items-center gap-0.5"
         >
@@ -146,7 +146,7 @@ export function BottomDock({ activeTab, onSelectTab, onQuickAdd, quickAddOpen }:
       className="fixed inset-x-0 bottom-0 z-40 flex justify-center"
     >
       <div
-        className="flex w-full max-w-3xl items-center gap-1 rounded-t-[24px] border-x-2 border-t-2 border-[#D4C4B0] bg-[#FAF5EC]/97 px-2 pt-1.5 shadow-[0_-8px_24px_-10px_rgba(35,31,27,0.18)] [transform:translateZ(0)] dark:border-[#433D64] dark:bg-[#1E1C2E]/97 dark:shadow-[0_-10px_28px_-10px_rgba(0,0,0,0.65)]"
+        className="flex w-full max-w-3xl items-center gap-1 rounded-t-[24px] border-x border-t border-[#DFDDD5] bg-[#FFFFFF]/96 px-2 pt-1.5 shadow-[0_-4px_18px_-10px_rgba(28,28,30,0.14)] [transform:translateZ(0)] dark:border-[#32323A] dark:bg-[#1C1C20]/96 dark:shadow-[0_-6px_20px_-10px_rgba(0,0,0,0.55)]"
         style={{
           paddingBottom: 'max(0.35rem, env(safe-area-inset-bottom, 0px))',
         }}
@@ -166,7 +166,7 @@ export function BottomDock({ activeTab, onSelectTab, onQuickAdd, quickAddOpen }:
             whileHover={{ scale: 1.07, y: -1 }}
             whileTap={{ scale: 0.91 }}
             aria-label={quickAddOpen ? 'Cerrar' : 'Anotar'}
-            className="relative flex h-[52px] w-[52px] cursor-pointer items-center justify-center overflow-hidden rounded-full border-[3px] border-white shadow-[0_8px_20px_-5px_rgba(220,40,32,0.55),0_3px_10px_rgba(35,31,27,0.22)] dark:border-[#2C2846]"
+            className="relative flex h-[52px] w-[52px] cursor-pointer items-center justify-center overflow-hidden rounded-full border-[3px] border-white shadow-[0_6px_16px_-4px_rgba(200,38,32,0.42),0_2px_8px_rgba(28,28,30,0.20)] dark:border-[#2C2C33]"
           >
             <span
               aria-hidden="true"

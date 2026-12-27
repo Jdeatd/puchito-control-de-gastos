@@ -5,6 +5,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -15,12 +17,20 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
+    private boolean isDarkTheme = false;
+
+    private final class PuchitoNativeBridge {
+        @JavascriptInterface
+        public void setTheme(final boolean dark) {
+            runOnUiThread(() -> applyThemeChrome(dark));
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        getWindow().getDecorView().setBackgroundColor(Color.parseColor("#FAF6F0"));
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams lp = getWindow().getAttributes();
@@ -33,7 +43,6 @@ public class MainActivity extends BridgeActivity {
         // so header clears the selfie camera and bottom dock never overlaps Android's nav buttons.
         View contentView = findViewById(android.R.id.content);
         if (contentView != null) {
-            contentView.setBackgroundColor(Color.parseColor("#FAF6F0"));
             ViewCompat.setOnApplyWindowInsetsListener(contentView, (v, windowInsets) -> {
                 Insets cutout = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout());
                 Insets navBars = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars());
@@ -50,23 +59,43 @@ public class MainActivity extends BridgeActivity {
             ViewCompat.requestApplyInsets(contentView);
         }
 
-        hideSystemBars();
+        if (this.bridge != null) {
+            WebView webView = this.bridge.getWebView();
+            if (webView != null) {
+                webView.addJavascriptInterface(new PuchitoNativeBridge(), "PuchitoNative");
+            }
+        }
+
+        applyThemeChrome(isDarkTheme);
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
-            hideSystemBars();
+            applyThemeChrome(isDarkTheme);
         }
     }
 
-    private void hideSystemBars() {
+    @SuppressWarnings("deprecation")
+    private void applyThemeChrome(boolean dark) {
+        isDarkTheme = dark;
+        int bgColor = Color.parseColor(dark ? "#161618" : "#F6F5F0");
+
+        getWindow().getDecorView().setBackgroundColor(bgColor);
+        getWindow().setNavigationBarColor(bgColor);
+        getWindow().setStatusBarColor(bgColor);
+
+        View contentView = findViewById(android.R.id.content);
+        if (contentView != null) {
+            contentView.setBackgroundColor(bgColor);
+        }
+
         WindowInsetsControllerCompat controller =
             WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         if (controller != null) {
-            controller.setAppearanceLightStatusBars(true);
-            controller.setAppearanceLightNavigationBars(true);
+            controller.setAppearanceLightStatusBars(!dark);
+            controller.setAppearanceLightNavigationBars(!dark);
             controller.setSystemBarsBehavior(
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             );

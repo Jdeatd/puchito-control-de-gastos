@@ -97,10 +97,10 @@ export function getSeasonForMonth(monthIndex1to12: number): SeasonMeta {
       label: 'Primavera',
       image: springImg,
       pokemonId: 1, // Bulbasaur / Rayquaza
-      badgeBg: 'rgba(255, 224, 236, 0.94)',
-      badgeText: '#8E204E',
-      glowPrimary: '#EB6B97',
-      glowSecondary: '#3BB285',
+      badgeBg: 'rgba(246, 221, 215, 0.94)',
+      badgeText: '#6B2416',
+      glowPrimary: '#C97B8C',
+      glowSecondary: '#4CA37A',
     };
   }
   if (monthIndex1to12 >= 6 && monthIndex1to12 <= 8) {
@@ -109,10 +109,10 @@ export function getSeasonForMonth(monthIndex1to12: number): SeasonMeta {
       label: 'Verano',
       image: summerImg,
       pokemonId: 393, // Piplup / Greninja
-      badgeBg: 'rgba(215, 243, 249, 0.94)',
-      badgeText: '#145B6B',
-      glowPrimary: '#26A6B8',
-      glowSecondary: '#F28C52',
+      badgeBg: 'rgba(220, 232, 245, 0.94)',
+      badgeText: '#1D3E63',
+      glowPrimary: '#5B88BD',
+      glowSecondary: '#C9922A',
     };
   }
   if (monthIndex1to12 >= 9 && monthIndex1to12 <= 11) {
@@ -121,10 +121,10 @@ export function getSeasonForMonth(monthIndex1to12: number): SeasonMeta {
       label: 'Otoño',
       image: autumnImg,
       pokemonId: 133, // Eevee / Umbreon
-      badgeBg: 'rgba(255, 232, 214, 0.94)',
-      badgeText: '#873B10',
-      glowPrimary: '#E07B39',
-      glowSecondary: '#8A56AC',
+      badgeBg: 'rgba(245, 232, 200, 0.94)',
+      badgeText: '#5E400C',
+      glowPrimary: '#CC6652',
+      glowSecondary: '#8A7E72',
     };
   }
   return {
@@ -132,9 +132,9 @@ export function getSeasonForMonth(monthIndex1to12: number): SeasonMeta {
     label: 'Invierno',
     image: winterImg,
     pokemonId: 25, // Pikachu / Lucario
-    badgeBg: 'rgba(234, 227, 255, 0.94)',
-    badgeText: '#3E278E',
-    glowPrimary: '#546CE8',
-    glowSecondary: '#9B72E0',
+    badgeBg: 'rgba(227, 230, 248, 0.94)',
+    badgeText: '#232B66',
+    glowPrimary: '#6874C4',
+    glowSecondary: '#7B8AA8',
   };
 }
