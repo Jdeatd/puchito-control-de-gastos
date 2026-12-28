@@ -53,10 +53,23 @@ jobs:
           "$SDKM" "platforms;android-37.0" "build-tools;37.0.0" || true
 
       - name: Build Release APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/release.jks
+            export ANDROID_KEYSTORE_PATH="$(pwd)/android/app/release.jks"
+            echo "Using persistent release keystore signing."
+          else
+            echo "WARNING: ANDROID_KEYSTORE_BASE64 not set; falling back to debug signing."
+          fi
           chmod +x android/gradlew
           cd android
           ./gradlew assembleRelease
+          rm -f app/release.jks
           cp app/build/outputs/apk/release/app-release.apk ../Puchito.apk
 
       - name: Upload APK artifact
