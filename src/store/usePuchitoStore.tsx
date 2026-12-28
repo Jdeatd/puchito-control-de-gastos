@@ -7,6 +7,8 @@ import {
   type CorkNote,
   type Expense,
   type Income,
+  type Loan,
+  type LoanRepayment,
   type PuchitoDataState,
   type SyncStatus,
 } from '../types/finance';
@@ -16,6 +18,31 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 const STORAGE_KEY = 'puchito_state_v1';
 const THEME_KEY = 'puchito_theme_v1';
+const LAST_ACTIVITY_KEY = 'puchito_last_activity_v1';
+
+function touchLastActivity() {
+  try {
+    localStorage.setItem(LAST_ACTIVITY_KEY, String(Date.now()));
+  } catch {
+    // ignore
+  }
+}
+
+function isMissingRelationOrColumnError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as { code?: string; message?: string };
+  const code = String(e.code ?? '');
+  const msg = String(e.message ?? '').toLowerCase();
+  return (
+    code === '42P01' ||
+    code === 'PGRST205' ||
+    code === '42703' ||
+    code === 'PGRST204' ||
+    msg.includes('could not find the table') ||
+    msg.includes('does not exist') ||
+    msg.includes('source_loan_id')
+  );
+}
 
 function loadInitialTheme(): 'light' | 'dark' {
   try {
@@ -44,6 +71,7 @@ function loadCachedState(defaultMonthKey: string): PuchitoDataState {
           incomes: parsed.incomes,
           expenses: parsed.expenses,
           corkNotes: Array.isArray(parsed.corkNotes) ? parsed.corkNotes : [],
+          loans: Array.isArray(parsed.loans) ? parsed.loans : [],
         };
       }
     }
@@ -61,6 +89,12 @@ function saveCachedState(state: PuchitoDataState) {
   }
 }
 
+export interface UndoToastItem {
+  id: number;
+  label: string;
+  onUndo: () => void;
+}
+
 interface PuchitoContextValue {
   state: PuchitoDataState;
   currentMonthKey: string;
@@ -76,19 +110,34 @@ interface PuchitoContextValue {
   currentBudget: BudgetMonth;
   currentIncomes: Income[];
   currentExpenses: Expense[];
+  // Toast & Undo helpers
+  undoToast: UndoToastItem | null;
+  showUndoToast: (label: string, onUndo: () => void) => void;
+  dismissUndoToast: () => void;
+  noticeToast: string | null;
+  showNotice: (text: string) => void;
   // Mutations
   updateBudgetPercentages: (monthKey: string, fixed: number, leisure: number, savings: number) => Promise<void>;
-  addIncome: (income: Omit<Income, 'id'>) => Promise<void>;
+  addIncome: (income: Omit<Income, 'id'>) => Promise<Income>;
   updateIncome: (income: Income) => Promise<void>;
   deleteIncome: (id: string) => Promise<void>;
-  addExpense: (expense: Omit<Expense, 'id'>) => Promise<void>;
+  restoreIncome: (income: Income) => Promise<void>;
+  addExpense: (expense: Omit<Expense, 'id'>) => Promise<Expense>;
   updateExpense: (expense: Expense) => Promise<void>;
   toggleExpensePaid: (id: string) => Promise<{ allRecurringPaid: boolean }>;
   deleteExpense: (id: string) => Promise<void>;
-  addCorkNote: (note: Omit<CorkNote, 'id'>) => Promise<void>;
+  restoreExpense: (expense: Expense) => Promise<void>;
+  addCorkNote: (note: Omit<CorkNote, 'id'>) => Promise<CorkNote>;
   updateCorkNote: (note: CorkNote) => Promise<void>;
   contributeToGoal: (id: string, delta: number) => Promise<{ reachedGoal: boolean }>;
   deleteCorkNote: (id: string) => Promise<void>;
+  restoreCorkNote: (note: CorkNote) => Promise<void>;
+  addLoan: (loan: Omit<Loan, 'id' | 'returned_amount' | 'is_returned' | 'repayments'>) => Promise<Loan>;
+  updateLoan: (loan: Loan) => Promise<void>;
+  addLoanRepayment: (loanId: string, amount: number, monthKey: string, dateStr?: string, note?: string) => Promise<{ incomeAdded: number; completed: boolean }>;
+  toggleLoanReturned: (loanId: string, monthKey: string) => Promise<{ returnedNow: boolean; amountDelta: number }>;
+  deleteLoan: (id: string) => Promise<void>;
+  restoreLoan: (loan: Loan) => Promise<void>;
   updateFavoritePokemon: (pokemonId: number) => Promise<void>;
   importBackupState: (next: PuchitoDataState) => Promise<void>;
   resetToDemo: () => void;
@@ -110,9 +159,37 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
   const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(isSupabaseConfigured ? 'demo' : 'demo');
   const [lastSyncError, setLastSyncError] = useState<string | null>(null);
+  const [undoToast, setUndoToast] = useState<UndoToastItem | null>(null);
+  const [noticeToast, setNoticeToast] = useState<string | null>(null);
+  const undoTimerRef = useRef<number | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
 
   const stateRef = useRef(state);
   stateRef.current = state;
+
+  const showUndoToast = useCallback((label: string, onUndo: () => void) => {
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    setUndoToast({ id: Date.now(), label, onUndo });
+    undoTimerRef.current = window.setTimeout(() => {
+      setUndoToast(null);
+      undoTimerRef.current = null;
+    }, 4500);
+  }, []);
+
+  const dismissUndoToast = useCallback(() => {
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    undoTimerRef.current = null;
+    setUndoToast(null);
+  }, []);
+
+  const showNotice = useCallback((text: string) => {
+    if (noticeTimerRef.current) window.clearTimeout(noticeTimerRef.current);
+    setNoticeToast(text);
+    noticeTimerRef.current = window.setTimeout(() => {
+      setNoticeToast(null);
+      noticeTimerRef.current = null;
+    }, 2800);
+  }, []);
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
@@ -260,6 +337,27 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
         }))
       );
     }
+    if (local.loans && local.loans.length > 0) {
+      const { error: loanErr } = await supabase.from('loans').upsert(
+        local.loans.map((l) => ({
+          id: l.id,
+          user_id: uid,
+          month_key: l.month_key,
+          person: l.person,
+          concept: l.concept,
+          amount: l.amount,
+          returned_amount: l.returned_amount,
+          is_returned: l.is_returned,
+          lent_date: l.lent_date,
+          due_date: l.due_date,
+          note: l.note,
+          repayments: l.repayments,
+        }))
+      );
+      if (loanErr && !isMissingRelationOrColumnError(loanErr)) {
+        throw loanErr;
+      }
+    }
   }, []);
 
   const loadFromCloud = useCallback(
@@ -272,22 +370,28 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
       setSyncStatus('syncing');
       setLastSyncError(null);
       try {
-        const [profRes, bmRes, incRes, expRes, corkRes] = await Promise.all([
+        const [profRes, bmRes, incRes, expRes, corkRes, loanRes] = await Promise.all([
           supabase.from('profiles').select('*').eq('id', activeUser.id).maybeSingle(),
           supabase.from('budget_months').select('*').eq('user_id', activeUser.id),
           supabase.from('incomes').select('*').eq('user_id', activeUser.id),
           supabase.from('expenses').select('*').eq('user_id', activeUser.id),
           supabase.from('cork_notes').select('*').eq('user_id', activeUser.id).order('sort_order', { ascending: true }),
+          supabase.from('loans').select('*').eq('user_id', activeUser.id),
         ]);
 
         const firstErr = profRes.error || bmRes.error || incRes.error || expRes.error || corkRes.error;
         if (firstErr) throw firstErr;
+        if (loanRes.error && !isMissingRelationOrColumnError(loanRes.error)) {
+          throw loanRes.error;
+        }
 
+        const cloudLoansAvailable = !loanRes.error;
         const hasCloudData =
           (bmRes.data?.length ?? 0) > 0 ||
           (incRes.data?.length ?? 0) > 0 ||
           (expRes.data?.length ?? 0) > 0 ||
-          (corkRes.data?.length ?? 0) > 0;
+          (corkRes.data?.length ?? 0) > 0 ||
+          (cloudLoansAvailable && (loanRes.data?.length ?? 0) > 0);
 
         if (!hasCloudData) {
           // Migrate current local starter data to the newly connected cloud account
@@ -327,6 +431,7 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
             label: r.label,
             amount: Number(r.amount),
             day_of_month: r.day_of_month ? Number(r.day_of_month) : null,
+            source_loan_id: (r as { source_loan_id?: string | null }).source_loan_id ?? null,
           })),
           expenses: (expRes.data ?? []).map((r) => ({
             id: r.id,
@@ -353,6 +458,21 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
             pinned_rotation: Number(r.pinned_rotation ?? 0),
             sort_order: Number(r.sort_order ?? 0),
           })),
+          loans: cloudLoansAvailable
+            ? (loanRes.data ?? []).map((r) => ({
+                id: r.id,
+                month_key: r.month_key,
+                person: r.person,
+                concept: r.concept ?? '',
+                amount: Number(r.amount),
+                returned_amount: Number(r.returned_amount ?? 0),
+                is_returned: Boolean(r.is_returned),
+                lent_date: r.lent_date,
+                due_date: r.due_date ?? null,
+                note: r.note ?? null,
+                repayments: Array.isArray(r.repayments) ? (r.repayments as LoanRepayment[]) : [],
+              }))
+            : stateRef.current.loans,
         };
         setState(nextState);
         setSyncStatus('synced');
@@ -574,19 +694,60 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addIncome = useCallback(
-    async (income: Omit<Income, 'id'>) => {
+    async (income: Omit<Income, 'id'>): Promise<Income> => {
       const record: Income = { ...income, id: generateId() };
+      touchLastActivity();
       setState((prev) => ({ ...prev, incomes: [...prev.incomes, record] }));
       await withCloud(async () => {
-        const { error } = await supabase!.from('incomes').insert({
+        const base: Record<string, unknown> = {
           id: record.id,
           user_id: user!.id,
           month_key: record.month_key,
           label: record.label,
           amount: record.amount,
           day_of_month: record.day_of_month,
-        });
-        if (error) throw error;
+        };
+        const payload: Record<string, unknown> = record.source_loan_id
+          ? { ...base, source_loan_id: record.source_loan_id }
+          : base;
+        const { error } = await supabase!.from('incomes').insert(payload);
+        if (error) {
+          if (isMissingRelationOrColumnError(error)) {
+            const retry = await supabase!.from('incomes').insert(base);
+            if (retry.error) throw retry.error;
+            return;
+          }
+          throw error;
+        }
+      });
+      return record;
+    },
+    [user, withCloud]
+  );
+
+  const restoreIncome = useCallback(
+    async (income: Income) => {
+      touchLastActivity();
+      setState((prev) => ({
+        ...prev,
+        incomes: prev.incomes.some((i) => i.id === income.id)
+          ? prev.incomes
+          : [...prev.incomes, income],
+      }));
+      await withCloud(async () => {
+        const base: Record<string, unknown> = {
+          id: income.id,
+          user_id: user!.id,
+          month_key: income.month_key,
+          label: income.label,
+          amount: income.amount,
+          day_of_month: income.day_of_month,
+        };
+        const payload: Record<string, unknown> = income.source_loan_id
+          ? { ...base, source_loan_id: income.source_loan_id }
+          : base;
+        const { error } = await supabase!.from('incomes').upsert(payload);
+        if (error && !isMissingRelationOrColumnError(error)) throw error;
       });
     },
     [user, withCloud]
@@ -626,8 +787,9 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addExpense = useCallback(
-    async (expense: Omit<Expense, 'id'>) => {
+    async (expense: Omit<Expense, 'id'>): Promise<Expense> => {
       const record: Expense = { ...expense, id: generateId() };
+      touchLastActivity();
       setState((prev) => ({ ...prev, expenses: [...prev.expenses, record] }));
       await withCloud(async () => {
         const { error } = await supabase!.from('expenses').insert({
@@ -643,6 +805,37 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
           due_day: record.due_day,
           note: record.note,
           pokemon_id: record.pokemon_id,
+        });
+        if (error) throw error;
+      });
+      return record;
+    },
+    [user, withCloud]
+  );
+
+  const restoreExpense = useCallback(
+    async (expense: Expense) => {
+      touchLastActivity();
+      setState((prev) => ({
+        ...prev,
+        expenses: prev.expenses.some((e) => e.id === expense.id)
+          ? prev.expenses
+          : [...prev.expenses, expense],
+      }));
+      await withCloud(async () => {
+        const { error } = await supabase!.from('expenses').upsert({
+          id: expense.id,
+          user_id: user!.id,
+          month_key: expense.month_key,
+          title: expense.title,
+          category: expense.category,
+          budget_amount: expense.budget_amount,
+          actual_amount: expense.actual_amount,
+          is_paid: expense.is_paid,
+          is_recurring: expense.is_recurring,
+          due_day: expense.due_day,
+          note: expense.note,
+          pokemon_id: expense.pokemon_id,
         });
         if (error) throw error;
       });
@@ -682,7 +875,9 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
     async (id: string): Promise<{ allRecurringPaid: boolean }> => {
       const target = stateRef.current.expenses.find((e) => e.id === id);
       if (!target) return { allRecurringPaid: false };
+      touchLastActivity();
       const nextPaid = !target.is_paid;
+      // Never wipe actual_amount when unchecking; only auto-fill from budget if paying an item with 0
       const nextActual =
         nextPaid && target.actual_amount === 0 && target.budget_amount > 0
           ? target.budget_amount
@@ -727,8 +922,9 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addCorkNote = useCallback(
-    async (note: Omit<CorkNote, 'id'>) => {
+    async (note: Omit<CorkNote, 'id'>): Promise<CorkNote> => {
       const record: CorkNote = { ...note, id: generateId() };
+      touchLastActivity();
       setState((prev) => ({ ...prev, corkNotes: [...prev.corkNotes, record] }));
       await withCloud(async () => {
         const { error } = await supabase!.from('cork_notes').insert({
@@ -743,6 +939,36 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
           pokemon_id: record.pokemon_id,
           pinned_rotation: record.pinned_rotation,
           sort_order: record.sort_order,
+        });
+        if (error) throw error;
+      });
+      return record;
+    },
+    [user, withCloud]
+  );
+
+  const restoreCorkNote = useCallback(
+    async (note: CorkNote) => {
+      touchLastActivity();
+      setState((prev) => ({
+        ...prev,
+        corkNotes: prev.corkNotes.some((n) => n.id === note.id)
+          ? prev.corkNotes
+          : [...prev.corkNotes, note],
+      }));
+      await withCloud(async () => {
+        const { error } = await supabase!.from('cork_notes').upsert({
+          id: note.id,
+          user_id: user!.id,
+          kind: note.kind,
+          title: note.title,
+          body: note.body,
+          color: note.color,
+          target_amount: note.target_amount,
+          current_amount: note.current_amount,
+          pokemon_id: note.pokemon_id,
+          pinned_rotation: note.pinned_rotation,
+          sort_order: note.sort_order,
         });
         if (error) throw error;
       });
@@ -816,6 +1042,233 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
     [withCloud]
   );
 
+  const upsertLoanCloud = useCallback(
+    async (loan: Loan) => {
+      if (!user || !supabase) return;
+      const { error } = await supabase.from('loans').upsert({
+        id: loan.id,
+        user_id: user.id,
+        month_key: loan.month_key,
+        person: loan.person,
+        concept: loan.concept,
+        amount: loan.amount,
+        returned_amount: loan.returned_amount,
+        is_returned: loan.is_returned,
+        lent_date: loan.lent_date,
+        due_date: loan.due_date,
+        note: loan.note,
+        repayments: loan.repayments,
+        updated_at: new Date().toISOString(),
+      });
+      if (error && !isMissingRelationOrColumnError(error)) throw error;
+    },
+    [user]
+  );
+
+  const addLoan = useCallback(
+    async (
+      input: Omit<Loan, 'id' | 'returned_amount' | 'is_returned' | 'repayments'>
+    ): Promise<Loan> => {
+      const record: Loan = {
+        ...input,
+        id: generateId(),
+        returned_amount: 0,
+        is_returned: false,
+        repayments: [],
+      };
+      touchLastActivity();
+      setState((prev) => ({ ...prev, loans: [record, ...prev.loans] }));
+      await withCloud(async () => {
+        await upsertLoanCloud(record);
+      });
+      return record;
+    },
+    [upsertLoanCloud, withCloud]
+  );
+
+  const updateLoan = useCallback(
+    async (loan: Loan) => {
+      touchLastActivity();
+      const normalized: Loan = {
+        ...loan,
+        returned_amount: Math.min(loan.amount, Math.max(0, loan.returned_amount)),
+        is_returned: loan.returned_amount >= loan.amount - 0.005 && loan.amount > 0,
+      };
+      setState((prev) => ({
+        ...prev,
+        loans: prev.loans.map((l) => (l.id === normalized.id ? normalized : l)),
+      }));
+      await withCloud(async () => {
+        await upsertLoanCloud(normalized);
+      });
+    },
+    [upsertLoanCloud, withCloud]
+  );
+
+  const addLoanRepayment = useCallback(
+    async (
+      loanId: string,
+      rawAmount: number,
+      monthKey: string,
+      dateStr?: string,
+      note?: string
+    ): Promise<{ incomeAdded: number; completed: boolean }> => {
+      const target = stateRef.current.loans.find((l) => l.id === loanId);
+      if (!target) return { incomeAdded: 0, completed: false };
+      const pending = Math.max(0, Number((target.amount - target.returned_amount).toFixed(2)));
+      const applied = Math.min(pending, Math.max(0, Math.round(rawAmount * 100) / 100));
+      if (applied <= 0) return { incomeAdded: 0, completed: target.is_returned };
+
+      touchLastActivity();
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const useDate = dateStr || todayIso;
+      const useMonth = monthKey || useDate.slice(0, 7);
+      const dayNum = Number(useDate.slice(8, 10)) || new Date().getDate();
+
+      const incomeRecord: Income = {
+        id: generateId(),
+        month_key: useMonth,
+        label: `Devolución: ${target.person}`,
+        amount: applied,
+        day_of_month: Math.min(31, Math.max(1, dayNum)),
+        source_loan_id: target.id,
+      };
+
+      const repayment: LoanRepayment = {
+        id: generateId(),
+        amount: applied,
+        date: useDate,
+        month_key: useMonth,
+        income_id: incomeRecord.id,
+        note: note || null,
+      };
+
+      const nextReturned = Math.min(
+        target.amount,
+        Math.round((target.returned_amount + applied) * 100) / 100
+      );
+      const completed = nextReturned >= target.amount - 0.005;
+      const updatedLoan: Loan = {
+        ...target,
+        returned_amount: nextReturned,
+        is_returned: completed,
+        repayments: [...target.repayments, repayment],
+      };
+
+      setState((prev) => ({
+        ...prev,
+        incomes: [...prev.incomes, incomeRecord],
+        loans: prev.loans.map((l) => (l.id === loanId ? updatedLoan : l)),
+      }));
+
+      await withCloud(async () => {
+        const baseIncome = {
+          id: incomeRecord.id,
+          user_id: user!.id,
+          month_key: incomeRecord.month_key,
+          label: incomeRecord.label,
+          amount: incomeRecord.amount,
+          day_of_month: incomeRecord.day_of_month,
+        };
+        const { error: incErr } = await supabase!
+          .from('incomes')
+          .insert({ ...baseIncome, source_loan_id: incomeRecord.source_loan_id });
+        if (incErr) {
+          if (isMissingRelationOrColumnError(incErr)) {
+            const retry = await supabase!.from('incomes').insert(baseIncome);
+            if (retry.error) throw retry.error;
+          } else {
+            throw incErr;
+          }
+        }
+        await upsertLoanCloud(updatedLoan);
+      });
+
+      return { incomeAdded: applied, completed };
+    },
+    [user, upsertLoanCloud, withCloud]
+  );
+
+  const toggleLoanReturned = useCallback(
+    async (
+      loanId: string,
+      monthKey: string
+    ): Promise<{ returnedNow: boolean; amountDelta: number }> => {
+      const target = stateRef.current.loans.find((l) => l.id === loanId);
+      if (!target) return { returnedNow: false, amountDelta: 0 };
+
+      if (!target.is_returned) {
+        const remainingToReturn = Math.max(
+          0,
+          Number((target.amount - target.returned_amount).toFixed(2))
+        );
+        const res = await addLoanRepayment(loanId, remainingToReturn, monthKey);
+        return { returnedNow: true, amountDelta: res.incomeAdded };
+      }
+
+      // Revert loan to pending and delete auto-generated linked incomes
+      touchLastActivity();
+      const linkedIncomeIds = new Set(
+        target.repayments.map((r) => r.income_id).filter((id): id is string => Boolean(id))
+      );
+      const removedIncomes = stateRef.current.incomes.filter(
+        (i) => i.source_loan_id === loanId || linkedIncomeIds.has(i.id)
+      );
+      const removedIds = new Set(removedIncomes.map((i) => i.id));
+      const revertedLoan: Loan = {
+        ...target,
+        returned_amount: 0,
+        is_returned: false,
+        repayments: [],
+      };
+
+      setState((prev) => ({
+        ...prev,
+        incomes: prev.incomes.filter((i) => !removedIds.has(i.id)),
+        loans: prev.loans.map((l) => (l.id === loanId ? revertedLoan : l)),
+      }));
+
+      await withCloud(async () => {
+        if (removedIds.size > 0) {
+          const { error: delErr } = await supabase!
+            .from('incomes')
+            .delete()
+            .in('id', Array.from(removedIds));
+          if (delErr) throw delErr;
+        }
+        await upsertLoanCloud(revertedLoan);
+      });
+
+      return { returnedNow: false, amountDelta: target.returned_amount };
+    },
+    [addLoanRepayment, upsertLoanCloud, withCloud]
+  );
+
+  const deleteLoan = useCallback(
+    async (id: string) => {
+      setState((prev) => ({ ...prev, loans: prev.loans.filter((l) => l.id !== id) }));
+      await withCloud(async () => {
+        const { error } = await supabase!.from('loans').delete().eq('id', id);
+        if (error && !isMissingRelationOrColumnError(error)) throw error;
+      });
+    },
+    [withCloud]
+  );
+
+  const restoreLoan = useCallback(
+    async (loan: Loan) => {
+      touchLastActivity();
+      setState((prev) => ({
+        ...prev,
+        loans: prev.loans.some((l) => l.id === loan.id) ? prev.loans : [loan, ...prev.loans],
+      }));
+      await withCloud(async () => {
+        await upsertLoanCloud(loan);
+      });
+    },
+    [upsertLoanCloud, withCloud]
+  );
+
   const updateFavoritePokemon = useCallback(
     async (pokemonId: number) => {
       setState((prev) => ({
@@ -838,10 +1291,15 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
 
   const importBackupState = useCallback(
     async (next: PuchitoDataState) => {
-      setState(next);
+      const normalized: PuchitoDataState = {
+        ...next,
+        corkNotes: Array.isArray(next.corkNotes) ? next.corkNotes : [],
+        loans: Array.isArray(next.loans) ? next.loans : [],
+      };
+      setState(normalized);
       if (user && supabase) {
         await withCloud(async () => {
-          await seedCloudFromLocal(user.id, next);
+          await seedCloudFromLocal(user.id, normalized);
         });
       }
     },
@@ -905,18 +1363,32 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
       currentBudget,
       currentIncomes,
       currentExpenses,
+      undoToast,
+      showUndoToast,
+      dismissUndoToast,
+      noticeToast,
+      showNotice,
       updateBudgetPercentages,
       addIncome,
       updateIncome,
       deleteIncome,
+      restoreIncome,
       addExpense,
       updateExpense,
       toggleExpensePaid,
       deleteExpense,
+      restoreExpense,
       addCorkNote,
       updateCorkNote,
       contributeToGoal,
       deleteCorkNote,
+      restoreCorkNote,
+      addLoan,
+      updateLoan,
+      addLoanRepayment,
+      toggleLoanReturned,
+      deleteLoan,
+      restoreLoan,
       updateFavoritePokemon,
       importBackupState,
       resetToDemo,
@@ -938,18 +1410,32 @@ export function PuchitoProvider({ children }: { children: React.ReactNode }) {
       currentBudget,
       currentIncomes,
       currentExpenses,
+      undoToast,
+      showUndoToast,
+      dismissUndoToast,
+      noticeToast,
+      showNotice,
       updateBudgetPercentages,
       addIncome,
       updateIncome,
       deleteIncome,
+      restoreIncome,
       addExpense,
       updateExpense,
       toggleExpensePaid,
       deleteExpense,
+      restoreExpense,
       addCorkNote,
       updateCorkNote,
       contributeToGoal,
       deleteCorkNote,
+      restoreCorkNote,
+      addLoan,
+      updateLoan,
+      addLoanRepayment,
+      toggleLoanReturned,
+      deleteLoan,
+      restoreLoan,
       updateFavoritePokemon,
       importBackupState,
       resetToDemo,

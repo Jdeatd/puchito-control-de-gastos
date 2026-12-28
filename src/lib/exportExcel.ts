@@ -4,11 +4,10 @@ import { Share } from '@capacitor/share';
 import {
   CATEGORY_META,
   type BudgetMonth,
-  type CorkNote,
   type Expense,
-  type Income,
   type PuchitoDataState,
 } from '../types/finance';
+import { buildAnnualSummary, buildMonthlySummary } from './financialCoach';
 import { formatMonthTitle } from './format';
 
 export interface ExportResult {
@@ -35,7 +34,10 @@ async function saveAndShareNativeText(filename: string, content: string): Promis
   return { ok: true, message: `Listo para guardar ${filename}` };
 }
 
-async function saveAndShareNativeBase64(filename: string, base64Data: string): Promise<ExportResult> {
+async function saveAndShareNativeBase64(
+  filename: string,
+  base64Data: string
+): Promise<ExportResult> {
   await Filesystem.writeFile({
     path: filename,
     data: base64Data,
@@ -62,76 +64,130 @@ function downloadWebBlob(filename: string, blob: Blob) {
   URL.revokeObjectURL(url);
 }
 
-export async function exportMonthToExcel(
+export async function exportAnnualExcel(
+  state: PuchitoDataState,
+  year: number,
   monthKey: string,
-  budget: BudgetMonth,
-  incomes: Income[],
-  expenses: Expense[],
-  corkNotes: CorkNote[]
+  budget: BudgetMonth
 ): Promise<ExportResult> {
   try {
-    // Dynamic import keeps xlsx (~500 KB) completely out of the initial bundle
     const XLSX = await import('xlsx');
     const wb = XLSX.utils.book_new();
-    const totalIncome = incomes.reduce((s, i) => s + i.amount, 0);
-    const totalBudget = expenses.reduce((s, e) => s + e.budget_amount, 0);
-    const totalActual = expenses.reduce((s, e) => s + e.actual_amount, 0);
-    const remaining = totalIncome - totalActual;
+    const annual = buildAnnualSummary(state, year);
+    const monthly = buildMonthlySummary(state, monthKey);
 
-    const summaryRows = [
-      ['Puchito — Control de Gastos', formatMonthTitle(monthKey)],
+    // 1. Resumen Anual YYYY
+    const annualRows: (string | number)[][] = [
+      [`Puchito — Resumen Anual ${year}`],
       [],
-      ['Concepto', 'Porcentaje (%)', 'Ideal (€)', 'Real (€)'],
-      ['Ingresos totales', 100, totalIncome, totalIncome],
+      [
+        'Mes',
+        'Ingresos (€)',
+        'Fijos (€)',
+        'Ocio (€)',
+        'Ahorro (€)',
+        'Deudas (€)',
+        'Gastado real (€)',
+        'Prestado (€)',
+        'Balance (€)',
+      ],
+      ...annual.rows.map((r) => [
+        `${r.label} ${year}`,
+        r.income,
+        r.fixed,
+        r.leisure,
+        r.savings,
+        r.debt,
+        r.spentExSavings,
+        r.lent,
+        r.balance,
+      ]),
+      [
+        'TOTAL ANUAL',
+        annual.incomeTotal,
+        annual.fixedTotal,
+        annual.leisureTotal,
+        annual.savingsTotal,
+        annual.debtTotal,
+        annual.spentExSavingsTotal,
+        annual.lentTotal,
+        annual.balanceTotal,
+      ],
+    ];
+    if (annual.tips.length > 0) {
+      annualRows.push([]);
+      annualRows.push(['Consejos de Puchito', 'Detalle']);
+      for (const tip of annual.tips) annualRows.push([tip.title, tip.body]);
+    }
+    const wsAnnual = XLSX.utils.aoa_to_sheet(annualRows);
+    wsAnnual['!cols'] = [
+      { wch: 18 },
+      { wch: 14 },
+      { wch: 12 },
+      { wch: 12 },
+      { wch: 12 },
+      { wch: 12 },
+      { wch: 16 },
+      { wch: 14 },
+      { wch: 14 },
+    ];
+    XLSX.utils.book_append_sheet(wb, wsAnnual, `Resumen Anual ${year}`);
+
+    // 2. Resumen Mes (50/30/20 solo pagado)
+    const summaryRows = [
+      ['Puchito — Resumen del Mes', formatMonthTitle(monthKey)],
+      [],
+      ['Concepto', 'Porcentaje (%)', 'Ideal (€)', 'Pagado real (€)'],
+      ['Ingresos totales', 100, monthly.incomeTotal, monthly.incomeTotal],
       [
         'Gastos fijos (+ deudas)',
         budget.pct_fixed,
-        Number(((totalIncome * budget.pct_fixed) / 100).toFixed(2)),
-        expenses
-          .filter((e) => e.category === 'fixed' || e.category === 'debt')
-          .reduce((s, e) => s + e.actual_amount, 0),
+        Number(((monthly.incomeTotal * budget.pct_fixed) / 100).toFixed(2)),
+        monthly.byCategoryPaid.fixed + monthly.byCategoryPaid.debt,
       ],
       [
         'Ocio y gustos',
         budget.pct_leisure,
-        Number(((totalIncome * budget.pct_leisure) / 100).toFixed(2)),
-        expenses
-          .filter((e) => e.category === 'leisure')
-          .reduce((s, e) => s + e.actual_amount, 0),
+        Number(((monthly.incomeTotal * budget.pct_leisure) / 100).toFixed(2)),
+        monthly.byCategoryPaid.leisure,
       ],
       [
         'Ahorros',
         budget.pct_savings,
-        Number(((totalIncome * budget.pct_savings) / 100).toFixed(2)),
-        expenses
-          .filter((e) => e.category === 'savings')
-          .reduce((s, e) => s + e.actual_amount, 0),
+        Number(((monthly.incomeTotal * budget.pct_savings) / 100).toFixed(2)),
+        monthly.byCategoryPaid.savings,
       ],
       [],
-      ['Total presupuestado (€)', '', totalBudget, ''],
-      ['Total gastado real (€)', '', '', totalActual],
-      ['Queda por gastar (€)', '', '', remaining],
+      ['Pendiente por pagar (€)', '', '', monthly.pendingExpenseTotal],
+      ['Prestado en el mes (€)', '', '', monthly.lentThisMonth],
+      ['Total gastado pagado (€)', '', '', monthly.paidExpenseTotal],
+      ['Queda real (€)', '', '', monthly.remaining],
     ];
     const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
-    wsSummary['!cols'] = [{ wch: 28 }, { wch: 16 }, { wch: 14 }, { wch: 14 }];
-    XLSX.utils.book_append_sheet(wb, wsSummary, 'Resumen 50-30-20');
+    wsSummary['!cols'] = [{ wch: 28 }, { wch: 16 }, { wch: 14 }, { wch: 16 }];
+    XLSX.utils.book_append_sheet(wb, wsSummary, 'Resumen Mes');
 
-    const expenseRows = expenses.map((e) => ({
-      Mes: monthKey,
-      Pagado: e.is_paid ? 'Sí' : 'No',
-      Tipo: e.title,
-      Categoría: CATEGORY_META[e.category].label,
-      'Presupuesto (€)': e.budget_amount,
-      'Actual (€)': e.actual_amount,
-      'Diferencia (€)': Number((e.budget_amount - e.actual_amount).toFixed(2)),
-      Recurrente: e.is_recurring ? 'Sí' : 'No',
-      'Día vencimiento': e.due_day ?? '',
-      Notas: e.note ?? '',
-    }));
-    const wsExpenses = XLSX.utils.json_to_sheet(expenseRows);
+    // 3. Gastos del año
+    const expenseRows = state.expenses
+      .filter((e) => e.month_key.startsWith(`${year}-`))
+      .map((e) => ({
+        Mes: e.month_key,
+        Pagado: e.is_paid ? 'Sí' : 'Pendiente',
+        Concepto: e.title,
+        Categoría: CATEGORY_META[e.category].label,
+        'Presupuesto (€)': e.budget_amount,
+        'Importe (€)': e.actual_amount,
+        'Diferencia (€)': Number((e.budget_amount - e.actual_amount).toFixed(2)),
+        Mensual: e.is_recurring ? 'Sí' : 'No',
+        'Día vencimiento': e.due_day ?? '',
+        Notas: e.note ?? '',
+      }));
+    const wsExpenses = XLSX.utils.json_to_sheet(
+      expenseRows.length > 0 ? expenseRows : [{ Mes: year, Concepto: 'Sin gastos' }]
+    );
     wsExpenses['!cols'] = [
       { wch: 10 },
-      { wch: 8 },
+      { wch: 11 },
       { wch: 24 },
       { wch: 16 },
       { wch: 16 },
@@ -139,21 +195,56 @@ export async function exportMonthToExcel(
       { wch: 14 },
       { wch: 11 },
       { wch: 15 },
-      { wch: 26 },
+      { wch: 24 },
     ];
     XLSX.utils.book_append_sheet(wb, wsExpenses, 'Gastos');
 
-    const incomeRows = incomes.map((i) => ({
-      Mes: monthKey,
-      Concepto: i.label,
-      'Monto (€)': i.amount,
-      'Día de cobro': i.day_of_month ?? '',
-    }));
-    const wsIncomes = XLSX.utils.json_to_sheet(incomeRows);
-    wsIncomes['!cols'] = [{ wch: 10 }, { wch: 24 }, { wch: 14 }, { wch: 14 }];
+    // 4. Ingresos del año
+    const incomeRows = state.incomes
+      .filter((i) => i.month_key.startsWith(`${year}-`))
+      .map((i) => ({
+        Mes: i.month_key,
+        Concepto: i.label,
+        'Monto (€)': i.amount,
+        'Día de cobro': i.day_of_month ?? '',
+        Origen: i.source_loan_id ? 'Devolución préstamo' : 'Manual',
+      }));
+    const wsIncomes = XLSX.utils.json_to_sheet(
+      incomeRows.length > 0 ? incomeRows : [{ Mes: year, Concepto: 'Sin ingresos' }]
+    );
+    wsIncomes['!cols'] = [{ wch: 10 }, { wch: 24 }, { wch: 14 }, { wch: 14 }, { wch: 20 }];
     XLSX.utils.book_append_sheet(wb, wsIncomes, 'Ingresos');
 
-    const goalsRows = corkNotes.map((n) => ({
+    // 5. Préstamos
+    const loanRows = (state.loans ?? []).map((l) => ({
+      Estado: l.is_returned ? 'Devuelto' : 'Pendiente',
+      Persona: l.person,
+      Motivo: l.concept,
+      'Prestado (€)': l.amount,
+      'Devuelto (€)': l.returned_amount,
+      'Pendiente (€)': Math.max(0, Number((l.amount - l.returned_amount).toFixed(2))),
+      'Fecha prestado': l.lent_date,
+      'Fecha cobro': l.due_date ?? '',
+      Nota: l.note ?? '',
+    }));
+    const wsLoans = XLSX.utils.json_to_sheet(
+      loanRows.length > 0 ? loanRows : [{ Estado: 'Sin préstamos' }]
+    );
+    wsLoans['!cols'] = [
+      { wch: 12 },
+      { wch: 18 },
+      { wch: 22 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 14 },
+      { wch: 24 },
+    ];
+    XLSX.utils.book_append_sheet(wb, wsLoans, 'Préstamos');
+
+    // 6. Metas
+    const goalsRows = state.corkNotes.map((n) => ({
       Tipo: n.kind === 'goal' ? 'Meta de ahorro' : 'Recordatorio',
       Título: n.title,
       Detalle: n.body,
@@ -164,11 +255,13 @@ export async function exportMonthToExcel(
           ? Math.min(100, Math.round((n.current_amount / n.target_amount) * 100))
           : '',
     }));
-    const wsGoals = XLSX.utils.json_to_sheet(goalsRows);
+    const wsGoals = XLSX.utils.json_to_sheet(
+      goalsRows.length > 0 ? goalsRows : [{ Tipo: 'Sin metas' }]
+    );
     wsGoals['!cols'] = [{ wch: 16 }, { wch: 26 }, { wch: 32 }, { wch: 12 }, { wch: 14 }, { wch: 14 }];
     XLSX.utils.book_append_sheet(wb, wsGoals, 'Metas');
 
-    const filename = `Puchito_Gastos_${monthKey}.xlsx`;
+    const filename = `Puchito_Anual_${year}.xlsx`;
     if (Capacitor.isNativePlatform()) {
       const base64 = XLSX.write(wb, { bookType: 'xlsx', type: 'base64' }) as string;
       return await saveAndShareNativeBase64(filename, base64);
@@ -181,7 +274,7 @@ export async function exportMonthToExcel(
     if (msg.toLowerCase().includes('cancel')) {
       return { ok: true, message: 'Envío cancelado' };
     }
-    return { ok: false, message: 'No se pudo exportar el Excel' };
+    return { ok: false, message: 'No se pudo exportar el Excel anual' };
   }
 }
 
@@ -208,7 +301,7 @@ export async function exportMonthToCSV(
       header.join(','),
       ...expenses.map((e) =>
         [
-          e.is_paid ? 'Sí' : 'No',
+          e.is_paid ? 'Sí' : 'Pendiente',
           e.title,
           CATEGORY_META[e.category].label,
           e.budget_amount.toFixed(2),

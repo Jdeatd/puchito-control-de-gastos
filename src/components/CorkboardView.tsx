@@ -1,16 +1,26 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { Plus, Trash2, X } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { POSTIT_COLORS, type CorkNote, type PostitColor } from '../types/finance';
 import { formatEUR } from '../lib/format';
+import { hapticLight, hapticSuccess } from '../lib/haptics';
 import { DARK_POKEMON_COMPANIONS, POKEMON_COMPANIONS } from '../lib/pokemon';
 import { usePuchitoStore } from '../store/usePuchitoStore';
 import { PokemonAvatar } from './PokemonAvatar';
+import { BottomSheetModal } from './BottomSheetModal';
 
 export function CorkboardView() {
-  const { state, addCorkNote, updateCorkNote, contributeToGoal, deleteCorkNote, theme } =
-    usePuchitoStore();
+  const {
+    state,
+    addCorkNote,
+    updateCorkNote,
+    contributeToGoal,
+    deleteCorkNote,
+    restoreCorkNote,
+    showUndoToast,
+    theme,
+  } = usePuchitoStore();
   const isDark = theme === 'dark';
   const companionList = isDark ? DARK_POKEMON_COMPANIONS : POKEMON_COMPANIONS;
 
@@ -55,8 +65,10 @@ export function CorkboardView() {
   };
 
   const handleContribute = async (note: CorkNote, delta: number) => {
+    hapticLight();
     const res = await contributeToGoal(note.id, delta);
     if (res.reachedGoal) {
+      hapticSuccess();
       confetti({
         particleCount: 80,
         spread: 75,
@@ -64,6 +76,14 @@ export function CorkboardView() {
         colors: ['#F5E8C8', '#6874C4', '#3E966D', '#CC6652', '#4A7AB5'],
       });
     }
+  };
+
+  const handleDeleteNote = async (note: CorkNote) => {
+    hapticLight();
+    await deleteCorkNote(note.id);
+    showUndoToast(`Quitado: ${note.title}`, () => {
+      void restoreCorkNote(note);
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -181,7 +201,7 @@ export function CorkboardView() {
                     {/* Delete button */}
                     <button
                       type="button"
-                      onClick={() => void deleteCorkNote(note.id)}
+                      onClick={() => void handleDeleteNote(note)}
                       aria-label={`Eliminar ${note.title}`}
                       className="absolute right-2 top-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#524940] transition hover:bg-black/10 hover:text-[#9E2B1E]"
                     >
@@ -257,174 +277,151 @@ export function CorkboardView() {
       </section>
 
       {/* Create / Edit Post-it Modal */}
-      <AnimatePresence>
-        {showModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-end justify-center bg-[#000000]/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
-            onClick={() => setShowModal(false)}
+      <BottomSheetModal
+        open={showModal}
+        onClose={() => setShowModal(false)}
+        title={editingId ? 'Editar post-it' : 'Nuevo post-it'}
+        onSubmit={(e) => void handleSubmit(e)}
+        footer={
+          <button
+            type="submit"
+            className="min-h-[46px] w-full cursor-pointer rounded-2xl bg-[#3E966D] text-sm font-bold text-white shadow-xs transition hover:brightness-105 active:scale-[0.99]"
           >
-            <motion.form
-              initial={{ y: 60, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 60, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              onSubmit={(e) => void handleSubmit(e)}
-              className="paper-card w-full max-w-md space-y-3 rounded-t-3xl p-5 sm:rounded-3xl"
+            {editingId ? 'Guardar cambios' : 'Clavar en el corcho'}
+          </button>
+        }
+      >
+        <div className="space-y-3 pb-1">
+          <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#EFEDE7] p-1 dark:bg-[#13111A]">
+            <button
+              type="button"
+              onClick={() => setKind('goal')}
+              className={`min-h-[38px] cursor-pointer rounded-xl text-xs font-bold transition ${
+                kind === 'goal'
+                  ? 'bg-white text-[#1C1C1E] shadow-xs dark:bg-[#312C45] dark:text-[#F3F1F8]'
+                  : 'text-[#5C5C62] dark:text-[#ABA4BF]'
+              }`}
             >
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-[22px] font-semibold text-[#1C1C1E] dark:text-[#F3F1F8]">
-                  {editingId ? 'Editar post-it' : 'Nuevo post-it'}
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  aria-label="Cerrar"
-                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#1C1C1E] hover:bg-black/5 dark:text-[#F3F1F8] dark:hover:bg-white/10"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
+              Meta
+            </button>
+            <button
+              type="button"
+              onClick={() => setKind('reminder')}
+              className={`min-h-[38px] cursor-pointer rounded-xl text-xs font-bold transition ${
+                kind === 'reminder'
+                  ? 'bg-white text-[#1C1C1E] shadow-xs dark:bg-[#312C45] dark:text-[#F3F1F8]'
+                  : 'text-[#5C5C62] dark:text-[#ABA4BF]'
+              }`}
+            >
+              Nota
+            </button>
+          </div>
 
-              <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#EFEDE7] p-1 dark:bg-[#13111A]">
-                <button
-                  type="button"
-                  onClick={() => setKind('goal')}
-                  className={`min-h-[38px] cursor-pointer rounded-xl text-xs font-bold transition ${
-                    kind === 'goal'
-                      ? 'bg-white text-[#1C1C1E] shadow-xs dark:bg-[#312C45] dark:text-[#F3F1F8]'
-                      : 'text-[#5C5C62] dark:text-[#ABA4BF]'
-                  }`}
-                >
-                  Meta
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setKind('reminder')}
-                  className={`min-h-[38px] cursor-pointer rounded-xl text-xs font-bold transition ${
-                    kind === 'reminder'
-                      ? 'bg-white text-[#1C1C1E] shadow-xs dark:bg-[#312C45] dark:text-[#F3F1F8]'
-                      : 'text-[#5C5C62] dark:text-[#ABA4BF]'
-                  }`}
-                >
-                  Nota
-                </button>
-              </div>
+          <label className="block">
+            <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
+              Título
+            </span>
+            <input
+              type="text"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1C1C1E] dark:text-[#F3F1F8]"
+            />
+          </label>
 
+          <label className="block">
+            <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
+              Detalle
+            </span>
+            <input
+              type="text"
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold text-[#1C1C1E] dark:text-[#F3F1F8]"
+            />
+          </label>
+
+          {kind === 'goal' && (
+            <div className="grid grid-cols-2 gap-2.5">
               <label className="block">
                 <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
-                  Título
+                  Actual (€)
                 </span>
                 <input
-                  type="text"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-bold text-[#1C1C1E] dark:text-[#F3F1F8]"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="0.01"
+                  value={currentAmount}
+                  onChange={(e) => setCurrentAmount(e.target.value)}
+                  className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F1F8]"
                 />
               </label>
-
               <label className="block">
                 <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
-                  Detalle
+                  Objetivo (€)
                 </span>
                 <input
-                  type="text"
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  className="debossed-input w-full rounded-xl px-3 py-2.5 text-sm font-semibold text-[#1C1C1E] dark:text-[#F3F1F8]"
+                  type="number"
+                  inputMode="decimal"
+                  min="1"
+                  step="0.01"
+                  value={targetAmount}
+                  onChange={(e) => setTargetAmount(e.target.value)}
+                  className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F1F8]"
                 />
               </label>
+            </div>
+          )}
 
-              {kind === 'goal' && (
-                <div className="grid grid-cols-2 gap-2.5">
-                  <label className="block">
-                    <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
-                      Actual (€)
-                    </span>
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={currentAmount}
-                      onChange={(e) => setCurrentAmount(e.target.value)}
-                      className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F1F8]"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="mb-1 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
-                      Objetivo (€)
-                    </span>
-                    <input
-                      type="number"
-                      min="1"
-                      step="0.01"
-                      value={targetAmount}
-                      onChange={(e) => setTargetAmount(e.target.value)}
-                      className="debossed-input w-full rounded-xl px-3 py-2.5 text-right text-sm font-bold text-[#1C1C1E] tabular-nums dark:text-[#F3F1F8]"
-                    />
-                  </label>
-                </div>
-              )}
+          <div>
+            <span className="mb-1.5 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
+              Color
+            </span>
+            <div className="flex gap-2">
+              {(Object.keys(POSTIT_COLORS) as PostitColor[]).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setColor(c)}
+                  aria-label={POSTIT_COLORS[c].label}
+                  style={{ backgroundColor: POSTIT_COLORS[c].bg }}
+                  className={`h-9 flex-1 cursor-pointer rounded-xl border-2 transition active:scale-95 ${
+                    color === c ? 'border-[#1C1C1E] shadow-xs dark:border-white' : 'border-transparent'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
 
-              <div>
-                <span className="mb-1.5 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
-                  Color
-                </span>
-                <div className="flex gap-2">
-                  {(Object.keys(POSTIT_COLORS) as PostitColor[]).map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() => setColor(c)}
-                      aria-label={POSTIT_COLORS[c].label}
-                      style={{ backgroundColor: POSTIT_COLORS[c].bg }}
-                      className={`h-9 flex-1 cursor-pointer rounded-xl border-2 transition active:scale-95 ${
-                        color === c ? 'border-[#1C1C1E] shadow-xs dark:border-white' : 'border-transparent'
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <span className="mb-1.5 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
-                  Pokémon
-                </span>
-                <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
-                  {companionList.map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => setPokemonId(p.id)}
-                      aria-label={p.name}
-                      style={{ backgroundColor: isDark ? p.darkTint : p.tint }}
-                      className={`flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl border-2 transition active:scale-95 ${
-                        pokemonId === p.id
-                          ? isDark
-                            ? 'border-[#F3F1F8]'
-                            : 'border-[#1C1C1E]'
-                          : 'border-transparent opacity-80'
-                      }`}
-                    >
-                      <PokemonAvatar id={p.id} mode="artwork" size={38} respectTheme={false} />
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="min-h-[46px] w-full cursor-pointer rounded-2xl bg-[#3E966D] text-sm font-bold text-white shadow-xs transition hover:brightness-105 active:scale-[0.99]"
-              >
-                {editingId ? 'Guardar cambios' : 'Clavar en el corcho'}
-              </button>
-            </motion.form>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          <div>
+            <span className="mb-1.5 block text-xs font-bold text-[#5C5C62] dark:text-[#ABA4BF]">
+              Pokémon
+            </span>
+            <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+              {companionList.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setPokemonId(p.id)}
+                  aria-label={p.name}
+                  style={{ backgroundColor: isDark ? p.darkTint : p.tint }}
+                  className={`flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl border-2 transition active:scale-95 ${
+                    pokemonId === p.id
+                      ? isDark
+                        ? 'border-[#F3F1F8]'
+                        : 'border-[#1C1C1E]'
+                      : 'border-transparent opacity-80'
+                  }`}
+                >
+                  <PokemonAvatar id={p.id} mode="artwork" size={38} respectTheme={false} />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </BottomSheetModal>
     </div>
   );
 }

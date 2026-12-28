@@ -27,6 +27,39 @@ export interface Income {
   label: string;
   amount: number;
   day_of_month: number | null;
+  source_loan_id?: string | null;
+}
+
+export interface LoanRepayment {
+  id: string;
+  amount: number;
+  date: string; // YYYY-MM-DD
+  month_key: string; // YYYY-MM
+  income_id: string | null;
+  note?: string | null;
+}
+
+export interface Loan {
+  id: string;
+  month_key: string; // YYYY-MM when lent
+  person: string;
+  concept: string;
+  amount: number;
+  returned_amount: number;
+  is_returned: boolean;
+  lent_date: string; // YYYY-MM-DD
+  due_date: string | null; // optional YYYY-MM-DD
+  note: string | null;
+  repayments: LoanRepayment[];
+}
+
+export interface NotificationPrefs {
+  enabled: boolean;
+  monthEndSummary: boolean;
+  yearEndSummary: boolean;
+  forgotLogReminder: boolean;
+  dueBillsAndLoans: boolean;
+  preferredHour: number; // 9..22
 }
 
 export interface Expense {
@@ -62,6 +95,7 @@ export interface PuchitoDataState {
   incomes: Income[];
   expenses: Expense[];
   corkNotes: CorkNote[];
+  loans: Loan[];
 }
 
 export const CATEGORY_META: Record<

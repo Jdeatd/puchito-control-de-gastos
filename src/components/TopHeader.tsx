@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Cloud, CloudOff, Loader2, Moon, Sparkles, Sun } from 'lucide-react';
 import { formatMonthShort, shiftMonthKey } from '../lib/format';
 import { DARK_POKEMON_COMPANIONS, POKEMON_COMPANIONS } from '../lib/pokemon';
+import { hapticLight } from '../lib/haptics';
 import { usePuchitoStore } from '../store/usePuchitoStore';
 import { PokemonAvatar } from './PokemonAvatar';
 
@@ -23,6 +24,7 @@ export function TopHeader({ onOpenAuth }: TopHeaderProps) {
   const isDark = theme === 'dark';
 
   const cycleCompanion = () => {
+    hapticLight();
     const list = isDark ? DARK_POKEMON_COMPANIONS : POKEMON_COMPANIONS;
     const currentId = state.profile.favorite_pokemon_id || 25;
     const idx = list.findIndex((p) => p.id === currentId);

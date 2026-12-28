@@ -31,9 +31,12 @@ create table if not exists public.incomes (
   label text not null,
   amount numeric(12,2) not null default 0 check (amount >= 0),
   day_of_month int check (day_of_month between 1 and 31),
+  source_loan_id uuid,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.incomes add column if not exists source_loan_id uuid;
 
 create table if not exists public.expenses (
   id uuid primary key default gen_random_uuid(),
@@ -73,11 +76,31 @@ create index if not exists idx_incomes_user_month on public.incomes (user_id, mo
 create index if not exists idx_expenses_user_month on public.expenses (user_id, month_key);
 create index if not exists idx_cork_notes_user_sort on public.cork_notes (user_id, sort_order);
 
+create table if not exists public.loans (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  month_key text not null,
+  person text not null,
+  concept text not null default '',
+  amount numeric(12,2) not null default 0 check (amount >= 0),
+  returned_amount numeric(12,2) not null default 0 check (returned_amount >= 0),
+  is_returned boolean not null default false,
+  lent_date text not null,
+  due_date text,
+  note text,
+  repayments jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_loans_user_returned on public.loans (user_id, is_returned);
+
 alter table public.profiles enable row level security;
 alter table public.budget_months enable row level security;
 alter table public.incomes enable row level security;
 alter table public.expenses enable row level security;
 alter table public.cork_notes enable row level security;
+alter table public.loans enable row level security;
 
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.profiles to authenticated;
@@ -85,6 +108,7 @@ grant select, insert, update, delete on public.budget_months to authenticated;
 grant select, insert, update, delete on public.incomes to authenticated;
 grant select, insert, update, delete on public.expenses to authenticated;
 grant select, insert, update, delete on public.cork_notes to authenticated;
+grant select, insert, update, delete on public.loans to authenticated;
 
 drop policy if exists "profiles_select_own" on public.profiles;
 create policy "profiles_select_own" on public.profiles for select to authenticated using ((select auth.uid()) = id);
@@ -130,3 +154,12 @@ drop policy if exists "cork_notes_update_own" on public.cork_notes;
 create policy "cork_notes_update_own" on public.cork_notes for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 drop policy if exists "cork_notes_delete_own" on public.cork_notes;
 create policy "cork_notes_delete_own" on public.cork_notes for delete to authenticated using ((select auth.uid()) = user_id);
+
+drop policy if exists "loans_select_own" on public.loans;
+create policy "loans_select_own" on public.loans for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "loans_insert_own" on public.loans;
+create policy "loans_insert_own" on public.loans for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists "loans_update_own" on public.loans;
+create policy "loans_update_own" on public.loans for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+drop policy if exists "loans_delete_own" on public.loans;
+create policy "loans_delete_own" on public.loans for delete to authenticated using ((select auth.uid()) = user_id);

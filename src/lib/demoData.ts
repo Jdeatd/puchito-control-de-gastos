@@ -326,5 +326,42 @@ export function buildDemoSeedData(currentMonthKey: string): PuchitoDataState {
         sort_order: 4,
       },
     ],
+    loans: [
+      {
+        id: generateId(),
+        month_key: currentMonthKey,
+        person: 'Mamá',
+        concept: 'Farmacia',
+        amount: 40,
+        returned_amount: 0,
+        is_returned: false,
+        lent_date: `${currentMonthKey}-10`,
+        due_date: null,
+        note: 'Me lo devuelve cuando pueda',
+        repayments: [],
+      },
+      {
+        id: generateId(),
+        month_key: prev1,
+        person: 'Tía',
+        concept: 'Encargo del súper',
+        amount: 25,
+        returned_amount: 25,
+        is_returned: true,
+        lent_date: `${prev1}-18`,
+        due_date: null,
+        note: 'Devuelto por transferencia',
+        repayments: [
+          {
+            id: generateId(),
+            amount: 25,
+            date: `${currentMonthKey}-05`,
+            month_key: currentMonthKey,
+            income_id: null,
+            note: 'Pago completo',
+          },
+        ],
+      },
+    ],
   };
 }

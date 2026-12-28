@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { BookOpen, CalendarDays, BarChart3, Pin, Plus } from 'lucide-react';
 import type { AppTab } from '../types/finance';
+import { hapticLight, hapticMedium } from '../lib/haptics';
 import { usePuchitoStore } from '../store/usePuchitoStore';
 
 interface BottomDockProps {
@@ -82,9 +83,7 @@ export function BottomDock({ activeTab, onSelectTab, onQuickAdd, quickAddOpen }:
   const isDark = theme === 'dark';
 
   const handleTab = (tab: AppTab) => {
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      navigator.vibrate(8);
-    }
+    hapticLight();
     onSelectTab(tab);
   };
 
@@ -158,9 +157,7 @@ export function BottomDock({ activeTab, onSelectTab, onQuickAdd, quickAddOpen }:
           <motion.button
             type="button"
             onClick={() => {
-              if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-                navigator.vibrate(12);
-              }
+              hapticMedium();
               onQuickAdd();
             }}
             whileHover={{ scale: 1.07, y: -1 }}
