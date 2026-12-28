@@ -60,7 +60,7 @@ export function BottomSheetModal({
 
   const innerContent = (
     <>
-      <div className="shrink-0 px-5 pt-3 pb-2.5">
+      <div className="shrink-0 px-5 pt-2.5 pb-2">
         <div
           aria-hidden="true"
           className="mx-auto mb-2.5 h-1.5 w-11 rounded-full bg-[#C9C6BE] sm:hidden dark:bg-[#4B4466]"
@@ -97,7 +97,7 @@ export function BottomSheetModal({
 
       {footer && (
         <div
-          className="shrink-0 border-t border-[#E6E3DA] bg-[#FAF9F5]/95 px-5 pt-3 dark:border-[#39334F] dark:bg-[#211E2D]/95"
+          className="shrink-0 border-t border-[#E6E3DA] bg-[#FAF9F5]/95 px-5 pt-2.5 dark:border-[#39334F] dark:bg-[#211E2D]/95"
           style={{ paddingBottom: 'max(0.9rem, env(safe-area-inset-bottom, 0px))' }}
         >
           {footer}

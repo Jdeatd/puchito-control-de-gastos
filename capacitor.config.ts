@@ -11,6 +11,9 @@ const config: CapacitorConfig = {
     backgroundColor: '#FAF6F0',
   },
   plugins: {
+    SystemBars: {
+      insetsHandling: 'disable',
+    },
     LocalNotifications: {
       smallIcon: 'ic_stat_puchito',
       iconColor: '#3E966D',

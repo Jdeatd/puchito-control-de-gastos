@@ -64,14 +64,26 @@ public class MainActivity extends BridgeActivity {
                 Insets cutout = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout());
                 Insets navBars = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars());
                 Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+                boolean keyboardVisible = windowInsets.isVisible(WindowInsetsCompat.Type.ime());
 
                 int left = Math.max(cutout.left, navBars.left);
                 int top = cutout.top;
                 int right = Math.max(cutout.right, navBars.right);
-                int bottom = Math.max(navBars.bottom, ime.bottom);
+                int bottom = keyboardVisible ? ime.bottom : navBars.bottom;
 
                 v.setPadding(left, top, right, bottom);
-                return WindowInsetsCompat.CONSUMED;
+
+                // Zero out consumed systemBars, cutout, and IME insets so Chromium WebView >= 139
+                // does NOT double-shrink its visualViewport, while preserving inset propagation
+                // (avoids Chromium bug 461332423 caused by returning CONSUMED).
+                return new WindowInsetsCompat.Builder(windowInsets)
+                    .setInsets(
+                        WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout(),
+                        Insets.NONE
+                    )
+                    .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
+                    .setVisible(WindowInsetsCompat.Type.ime(), false)
+                    .build();
             });
             ViewCompat.requestApplyInsets(contentView);
         }
